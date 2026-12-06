@@ -843,9 +843,28 @@ function announce(v) {
   a.style.setProperty('--pc', pcolor(v, L.by));
   a.innerHTML = `${faceHTML(L.card)}<div>${announceText(v, L)}</div>`;
   document.body.appendChild(a);
+  say(a.lastElementChild.textContent);
   ui.annUntil = Date.now() + ms;
   setTimeout(() => { a.classList.add('bye'); setTimeout(() => a.remove(), 300); }, ms - 300);
 }
+/* read the announcement aloud (built-in text-to-speech; switch in the ☰ menu) */
+const voiceOn = () => LS.get('ll_voice', true) && 'speechSynthesis' in window;
+let voiceName = null;
+function pickVoice() {
+  const vs = speechSynthesis.getVoices(); if (!vs.length) return null;
+  return vs.find((x) => /en[-_]IN/i.test(x.lang)) || vs.find((x) => /^en[-_](GB|US)/i.test(x.lang)) || vs.find((x) => /^en/i.test(x.lang)) || null;
+}
+function say(text) {
+  if (!voiceOn()) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text.replace(/…/g, ', '));
+    const vc = pickVoice(); if (vc) { u.voice = vc; u.lang = vc.lang; } else u.lang = 'en-IN';
+    u.rate = 1.05; speechSynthesis.speak(u);
+  } catch {}
+}
+/* phones only allow speech after the first tap: unlock it silently on the first touch */
+addEventListener('pointerdown', function unlock() { if ('speechSynthesis' in window) { try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch {} } removeEventListener('pointerdown', unlock); }, { once: true });
 const annWait = (fn) => { const w = (ui.annUntil || 0) - Date.now(); if (w > 0) { setTimeout(fn, w + 30); return true; } return false; };
 /* the card just played flies out of the seat of whoever played it */
 function animatePlay(v) {
@@ -998,13 +1017,14 @@ function showMenu() {
   const v = net.view, left = unseen(v);
   const s = sheet(`<h2>Card tracker</h2><p class="center muted" style="margin-top:0">Cards not yet seen by you (in deck, hidden, or in other hands)</p>
     <div class="chips">${Object.keys(C).map((k) => `<span class="chip">${k} · ${C[k].name}<small>${left[k]} of ${C[k].count}</small></span>`).join('')}</div>
-    <div class="btnrow"><button class="ghost" id="r">Rules</button><button class="ghost" id="tp">How a turn works</button></div><div class="btnrow"><button class="ghost" id="hs">History</button><button class="ghost" id="inv">Invite link</button></div><div class="btnrow"><button class="ghost" id="md">${isNew() ? 'Switch to: I\'ve played before' : 'Switch to: explain cards as I go'}</button></div>
+    <div class="btnrow"><button class="ghost" id="r">Rules</button><button class="ghost" id="tp">How a turn works</button></div><div class="btnrow"><button class="ghost" id="hs">History</button><button class="ghost" id="inv">Invite link</button></div><div class="btnrow"><button class="ghost" id="vo">${LS.get('ll_voice', true) ? '🔊 Voice: on' : '🔇 Voice: off'}</button></div><div class="btnrow"><button class="ghost" id="md">${isNew() ? 'Switch to: I\'ve played before' : 'Switch to: explain cards as I go'}</button></div>
     <div class="btnrow"><button class="ghost" id="lv">${v.host === myId ? 'Close table' : 'Leave game'}</button><button id="cl">Back to game</button></div>`);
   ui.sheet = 'menu';
   s.querySelector('#cl').onclick = () => { closeSheet(); render(); };
   s.querySelector('#r').onclick = showRules;
   s.querySelector('#tp').onclick = () => showTips(true);
   s.querySelector('#hs').onclick = showHistory;
+  s.querySelector('#vo').onclick = () => { const on = !LS.get('ll_voice', true); LS.set('ll_voice', on); if (!on && 'speechSynthesis' in window) speechSynthesis.cancel(); closeSheet(); render(); toast(on ? 'Plays will be read aloud' : 'Voice off'); if (on) say('Voice is on.'); };
   s.querySelector('#md').onclick = () => { LS.set('ll_mode', isNew() ? 'pro' : 'new'); closeSheet(); render(); toast(isNew() ? 'Cards will be explained as you go' : 'Just the table — tap 📖 Cards any time'); };
   s.querySelector('#inv').onclick = async () => { const link = location.origin + location.pathname + '?' + keepParams({ room: net.code }); try { await navigator.clipboard.writeText(link); toast('Invite link copied'); } catch { prompt('Copy this link', link); } };
   s.querySelector('#lv').onclick = () => {
