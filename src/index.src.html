@@ -163,7 +163,7 @@ input::placeholder{color:#c9a9a0}
 .cmp{background:rgba(0,0,0,.25);border:1px solid rgba(217,178,95,.35);border-radius:14px;padding:10px;margin:10px 0}
 .cmph{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px}.cmph .card{width:64px;flex:none}.cmp button{width:100%}
 .opp{min-height:0!important;padding:7px 8px!important}
-@media (max-height:780px){.seat{padding:5px 6px}.sstat{margin:2px 0 0}.center-play{margin:7px 0 6px;padding:6px 8px}#cplay .flist{max-height:66px;padding-bottom:6px}#cplay .fhead{margin-bottom:3px}#cplay .prow{padding:3px 6px}#cplay .prow .pc{width:26px;height:36px}#cplay .pnote{display:none}.center-play .card{width:42px}.mehead{margin-bottom:3px}.hint{font-size:12px}.hand .card{width:min(35vw,165px)}.spot{min-height:0;padding:6px 10px}.spot .card{width:46px}.turnbar{padding:7px 10px}.helpbtn{margin-top:5px;padding:5px 10px}}
+@media (max-height:780px){.seat{padding:5px 6px}.sstat{margin:2px 0 0}.center-play{margin:7px 0 6px;padding:6px 8px}#cplay .flist{max-height:66px;padding-bottom:6px}#cplay .fhead{margin-bottom:3px}#cplay .prow{padding:3px 6px}#cplay .prow .pc{width:30px;height:42px}#cplay .pnote{display:none}.center-play .card{width:42px}.mehead{margin-bottom:3px}.hint{font-size:12px}.hand .card{width:min(35vw,165px)}.spot{min-height:0;padding:6px 10px}.spot .card{width:46px}.turnbar{padding:7px 10px}.helpbtn{margin-top:5px;padding:5px 10px}}
 .av{display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px;border-radius:50%;background:var(--pc);color:#1d0b10;font:800 13px Cinzel;box-shadow:0 0 0 2px rgba(0,0,0,.35);vertical-align:middle;margin-right:4px}
 .sheet h2 .av{width:28px;height:28px;font-size:15px}
 .cardsbtn{flex:none;padding:8px 12px!important;font-size:13px!important;height:42px}
@@ -180,8 +180,10 @@ input::placeholder{color:#c9a9a0}
 .sstat{display:flex;gap:3px;align-items:center;flex-wrap:wrap;margin:3px 0 1px}.played{margin-top:4px}.badge.bot{background:rgba(255,255,255,.08);font-size:10px}
 .played{display:flex;flex-wrap:wrap;gap:3px;align-items:center}.played .none{font-size:11px;color:var(--muted)}
 .played.mine{margin-top:8px;gap:4px}.played.mine .muted{font-size:13px;margin-right:4px}
-.pc{display:inline-flex;flex-direction:column;align-items:center;justify-content:flex-start;width:23px;height:32px;border-radius:4px;border:1px solid rgba(255,255,255,.55);color:#fff;font:800 11px Cinzel;line-height:1;padding-top:2px}
-.pc svg{width:17px;height:17px;margin-top:1px}
+.pc{position:relative;display:inline-block;flex:none;width:26px;height:36px;border-radius:4px;background:linear-gradient(160deg,var(--parch),var(--parch2));box-shadow:0 1px 3px rgba(0,0,0,.5),inset 0 0 0 1px #b08a45,inset 0 0 0 2px var(--parch);overflow:hidden;vertical-align:middle}
+.pc .pa{position:absolute;left:11%;right:11%;top:10%;bottom:16%;border-radius:3px 3px 40% 40%/3px 3px 16% 16%;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.pc .pa svg{width:78%;height:78%;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
+.pc b{position:absolute;left:3px;top:3px;width:44%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff4cf,var(--gold) 60%,#8d6a2b);display:flex;align-items:center;justify-content:center;font:800 9px/1 Cinzel;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.45)}
 .saw{margin-top:4px;font-size:11.5px;background:rgba(243,220,156,.14);border-radius:6px;padding:2px 5px;color:var(--gold2)}
 .aimhint{font:700 11px Cinzel;color:#fff;text-align:center;margin-top:3px}
 .faceup{display:flex;gap:4px;align-items:center;justify-content:center;font-size:12px;color:var(--muted);margin-top:6px}
@@ -190,10 +192,10 @@ input::placeholder{color:#c9a9a0}
 .center-play.feed{display:block;padding:6px 8px 4px;cursor:default}.fhead{font:700 11px Cinzel;color:var(--gold2);letter-spacing:.04em;margin:0 2px 4px}.fhead span{font:500 11px 'Cormorant Garamond';color:var(--muted);letter-spacing:0;margin-left:4px}
 .flist{max-height:150px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:4px;mask-image:linear-gradient(#000 82%,transparent);-webkit-mask-image:linear-gradient(#000 82%,transparent);padding-bottom:10px}
 .prow{display:flex;gap:9px;align-items:center;padding:5px 7px;border-radius:10px;border-left:3px solid var(--pc);background:rgba(255,255,255,.035)}.prow.latest{background:rgba(255,255,255,.09)}
-.prow .pc{width:30px;height:42px;flex:none;font-size:13px}.prow .pc svg{width:22px;height:22px}
+.prow .pc{width:36px;height:50px;border-radius:5px}.prow .pc b{font-size:11px}
 .ptext{min-width:0;flex:1;font-size:14px;line-height:1.25}.ptext .cline b{white-space:nowrap}.arr{opacity:.6;margin:0 2px}.pwhat{margin-top:2px}.pwhat .oc{margin-left:2px}
 .pnote{margin-top:3px;font-size:12.5px;font-style:italic;color:var(--muted)}
-.hist .prow{margin-bottom:5px}.hist .prow div{padding:0;border:0}
+.hist .prow{margin-bottom:6px;padding:7px 9px;border-bottom:0}.hist .prow div{padding:0;border:0}
 .ctext{font-size:14.5px;line-height:1.3;min-width:0}.cline{display:flex;flex-wrap:wrap;align-items:center;gap:3px}.cline .av{width:20px;height:20px;font-size:11px;margin:0}
 .cn{font-family:Cinzel;font-weight:700;color:var(--gold2)}.oc{font-size:12.5px;padding:1px 6px;border-radius:6px;background:rgba(255,255,255,.1)}.oc.bad{background:#7a1b1b}
 .cdetail{font-size:13px;color:#e7c9b6;margin-top:3px}
@@ -596,7 +598,7 @@ function avatar(v, id, cls = '') {
 const who = (v, id) => id === myId ? 'You' : esc(nameOf(id));
 const mode = () => LS.get('ll_mode', 'new');
 const isNew = () => mode() !== 'pro';
-const faceHTML = (c, extra = '') => `<span class="pc" style="background:${COLORS[c][0]}" title="${C[c].name}" ${extra}><b>${c}</b><svg viewBox="0 0 80 80">${ART[c]}</svg></span>`;
+const faceHTML = (c, extra = '') => `<span class="pc" title="${C[c].name}" ${extra}><i class="pa" style="background:radial-gradient(circle at 50% 35%,${COLORS[c][0]},${COLORS[c][1]})"><svg viewBox="0 0 80 80">${ART[c]}</svg></i><b>${c}</b></span>`;
 const counts = (k) => LS.get(k, {});
 function bump(k, c) { const m = counts(k); m[c] = (m[c] || 0) + 1; LS.set(k, m); }
 
