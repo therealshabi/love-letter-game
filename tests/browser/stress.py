@@ -44,12 +44,14 @@ async def check_scroll(pg, who):
     top = await pg.evaluate("() => Math.round(Math.max(scrollY, document.scrollingElement.scrollTop, document.body.scrollTop))")
     if top > 5: raise Stuck(f'NO_SCROLL: {who} could not scroll back to the top (still at {top}px)')
 
+LAST_TAP_ERR = ['']
 async def tap(pg, loc):
     # the screen redraws on every update, so an element can be replaced mid-tap: retry like a person would
     for attempt in range(4):
         try:
             await loc.scroll_into_view_if_needed(timeout=2000); await loc.tap(timeout=2000); return True
         except Exception as e:
+            LAST_TAP_ERR[0] = str(e).split('\n')[0][:200] + ' | ' + ' / '.join(l.strip() for l in str(e).split('\n') if 'intercept' in l or 'stable' in l or 'visible' in l)[:300]
             if 'not attached' in str(e) or 'detached' in str(e) or 'Timeout' in str(e): await asyncio.sleep(0.3); continue
             raise
     return False
@@ -143,6 +145,9 @@ async def main():
                     if v['seq'] != last_seq: last_seq, last_change = v['seq'], time.time()
                     elif v['phase'] == 'play' and time.time() - last_change > STALL_S:
                         fv = await view(friend)
+                        try:
+                            fv['tapErr'] = LAST_TAP_ERR[0]
+                        except Exception: pass
                         raise Stuck(f'STALL: no move for {STALL_S}s. host={json.dumps(v)} friend={json.dumps(fv)}')
                     await asyncio.sleep(0.15)
                 games_done += 1; print(f'game {g + 1}: finished OK')

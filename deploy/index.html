@@ -129,6 +129,11 @@ input::placeholder{color:#c9a9a0}
 .tutgo{outline:3px solid var(--gold2)!important;outline-offset:3px;animation:tutg 1.1s ease-in-out infinite!important;position:relative;z-index:2}
 @keyframes tutg{50%{outline-color:transparent;transform:translateY(-3px)}}
 .notgt{display:block;font-size:16px;font-weight:700;margin-bottom:4px}
+.announce{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:60;width:min(92vw,420px);display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:16px;background:rgba(28,8,14,.96);border:2px solid var(--pc);box-shadow:0 12px 40px rgba(0,0,0,.6),0 0 0 4px color-mix(in srgb,var(--pc) 25%,transparent);font:600 18px/1.3 'Cormorant Garamond';color:#f6e7d6;pointer-events:none;animation:annIn .28s ease-out}
+.announce .pc{width:44px;height:62px;border-radius:6px}.announce .pc b{font-size:12px}
+.announce.me{border-color:var(--gold2);background:rgba(54,14,22,.97);font-size:19.5px}
+.announce .bad{color:#ff8f8f}.announce .ok{color:#9fe3a1}.announce.bye{opacity:0;transition:opacity .3s}
+@keyframes annIn{from{transform:translate(-50%,-50%) scale(.92)}}
 .risk{display:block;margin-top:4px;color:#ffb3a1;font-weight:700}
 button.learn small{display:block;font:500 12px 'Cormorant Garamond';opacity:.8;text-transform:none;letter-spacing:0}
 .turnbar.mine{background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--ink);font-size:17px;font-weight:800;animation:pop .6s}
@@ -475,6 +480,7 @@ function receive(v, on) {
 }
 function showReveals() {
   const v = net.view; if (!v || ui.sheet) return;
+  if (annWait(showReveals)) return;
   if (v.phase !== 'lobby' && !v.tutorial && showTips(false)) return;
   const key = 'll_seen_' + net.code + '_' + myId; const seen = LS.get(key, 0);
   if (v.phase !== 'play') { const mx = Math.max(seen, ...v.reveals.map((x) => x.n)); if (mx > seen) LS.set(key, mx); return; }
@@ -795,7 +801,51 @@ function renderGame(v) {
   if (ui.sheet === 'chanc' && !(myTurn && v.stage === 'chancellor')) closeSheet();
   if (myTurn && v.stage === 'chancellor' && ui.sheet !== 'chanc') chancSheet(v);
   animatePlay(v);
+  announce(v);
 }
+/* table talk: what a person would say out loud when playing a card */
+function announceText(v, L) {
+  const by = L.by, T = L.target, me = myId, g = L.guess;
+  const n = (id) => id === me ? 'you' : esc(nameOf(id).split(' ')[0]);
+  const N = (id) => id === me ? 'You' : n(id);
+  const vb = (a, b) => by === me ? a : b;
+  const outs = v.players.filter((p) => L.lines.some((t) => t.includes(nameOf(p.id) + ' is out of the round'))).map((p) => p.id);
+  const out = (id) => id === me ? '<b class="bad">you\'re out!</b>' : `<b class="bad">${n(id)} is out!</b>`;
+  const none = `${N(by)} ${vb('play', 'plays')} the ${C[L.card].name}, but nobody can be picked, so nothing happens.`;
+  switch (L.card) {
+    case 0: return `${N(by)} ${vb('play', 'plays')} a Spy. Nothing happens now.`;
+    case 1: if (!T) return none;
+      return `${N(by)} ${vb('guess', 'guesses')} ${T === me ? 'you hold' : n(T) + ' holds'} a <b>${C[g].name}</b>… ` + (outs.includes(T) ? `right! ${out(T)}` : `wrong, ${T === me ? '<b class="ok">you\'re safe.</b>' : n(T) + ' is safe.'}`);
+    case 2: if (!T) return none;
+      return T === me ? `${N(by)} secretly looks at <b>your</b> card.` : `${N(by)} ${vb('look', 'secretly looks')} at ${n(T)}'s card.`;
+    case 3: if (!T) return none;
+      return `${N(by)} ${vb('compare', 'compares')} cards with ${n(T)}… ` + (outs.length ? out(outs[0]) : 'a tie, nobody is out.');
+    case 4: return by === me ? 'You play the Handmaid. You\'re safe until your next turn.' : `${N(by)} plays the Handmaid, safe until their next turn.`;
+    case 5: if (!T) return none;
+      return (T === by ? `${N(by)} ${vb('throw', 'throws')} away ${vb('your', 'their')} own card and ${vb('draw', 'draws')} a new one.` : `${N(by)} ${vb('make', 'makes')} ${n(T)} throw away ${T === me ? 'your' : 'their'} card and draw a new one.`) + (outs.length ? ` It was the Princess, ${out(outs[0])}` : '');
+    case 6: return `${N(by)} ${vb('play', 'plays')} the Chancellor: draw 2, keep 1, put 2 back.`;
+    case 7: if (!T) return none;
+      return `${N(by)} ${vb('swap', 'swaps')} hands with ${n(T)}.`;
+    case 8: return `${N(by)} ${vb('play', 'plays')} the Countess. Nothing happens.`;
+    case 9: return `${N(by)} ${vb('discard', 'discards')} the Princess… ${out(by)}`;
+  }
+  return '';
+}
+function announce(v) {
+  const L = v.last; if (!L || ui.annN === L.n) return;
+  const first = ui.annN === undefined; ui.annN = L.n; if (first) return;
+  const mine = L.target === myId || L.by === myId;
+  const ms = L.target === myId ? 3200 : 2300;
+  document.querySelectorAll('.announce').forEach((x) => x.remove());
+  const a = document.createElement('div');
+  a.className = 'announce' + (L.target === myId ? ' me' : '');
+  a.style.setProperty('--pc', pcolor(v, L.by));
+  a.innerHTML = `${faceHTML(L.card)}<div>${announceText(v, L)}</div>`;
+  document.body.appendChild(a);
+  ui.annUntil = Date.now() + ms;
+  setTimeout(() => { a.classList.add('bye'); setTimeout(() => a.remove(), 300); }, ms - 300);
+}
+const annWait = (fn) => { const w = (ui.annUntil || 0) - Date.now(); if (w > 0) { setTimeout(fn, w + 30); return true; } return false; };
 /* the card just played flies out of the seat of whoever played it */
 function animatePlay(v) {
   const L = v.last; if (!L || ui.animN === L.n) return;
@@ -918,6 +968,7 @@ function chancSheet(v) {
 
 function renderRoundEnd(v) {
   if (ui.sheet && ui.sheet !== 'round') return;
+  if (annWait(() => { if (net.view && net.view.phase !== 'play') renderRoundEnd(net.view); })) return;
   const rr = v.roundResult; if (!rr) return;
   const isHost = v.host === myId, over = v.phase === 'gameOver';
   const goal = v.goal || E.TOKENS_TO_WIN[v.players.length];
