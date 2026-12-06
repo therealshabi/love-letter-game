@@ -128,6 +128,7 @@ input::placeholder{color:#c9a9a0}
 .turnbar.coach{text-align:left;font-size:15px}.turnbar.coach span{font:500 15.5px/1.35 'Cormorant Garamond'!important;opacity:1!important}.turnbar.coach .ctag{font:800 11px Cinzel!important;letter-spacing:.06em;opacity:1!important;color:#7a2a1a;margin:0 0 3px!important}.turnbar.coach:not(.mine) .ctag{color:var(--gold2)}
 .tutgo{outline:3px solid var(--gold2)!important;outline-offset:3px;animation:tutg 1.1s ease-in-out infinite!important;position:relative;z-index:2}
 @keyframes tutg{50%{outline-color:transparent;transform:translateY(-3px)}}
+.notgt{display:block;font-size:16px;font-weight:700;margin-bottom:4px}
 .risk{display:block;margin-top:4px;color:#ffb3a1;font-weight:700}
 button.learn small{display:block;font:500 12px 'Cormorant Garamond';opacity:.8;text-transform:none;letter-spacing:0}
 .turnbar.mine{background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--ink);font-size:17px;font-weight:800;animation:pop .6s}
@@ -709,9 +710,9 @@ function actionHTML(v, hand) {
   if (tut) prompt = needsT && targets.length && !ui.target ? `Tap <b>${who1(v, tut.target)}</b> on the table.` : card === 1 && ui.guess == null ? 'Pick a guess.' : `Ready — tap <b>Play ${C[card].name}</b>.`;
   else if (isNew()) prompt = needsT && targets.length && !ui.target ? `<b>${C[card].name}:</b> tap ${card === 5 ? 'any player (even yourself)' : 'a player'} on the table.` : plainEffect(v, card, ui.target, ui.guess);
   else prompt = needsT && targets.length && !ui.target ? `<b>${C[card].name}</b> — tap a player` : card === 1 && ui.target && ui.guess == null ? `<b>Guard</b> on ${who(v, ui.target)} — pick a guess` : `<b>Play ${C[card].name}</b>${ui.target ? ` on ${who(v, ui.target)}` : ''}${ui.guess != null ? `: “${C[ui.guess].name}?”` : ''}`;
-  if (needsT && !targets.length) prompt = `<b>${C[card].name}:</b> nobody can be picked (everyone else is out or protected), so it does nothing.`;
+  if (needsT && !targets.length) prompt = `<span class="notgt">Nobody can be picked right now. ${v.players.filter((p) => p.id !== myId && !v.out[p.id] && v.prot[p.id]).map((p) => esc(p.name.split(' ')[0])).join(' & ') || 'Everyone else'} is safe this turn (Handmaid 🛡).</span>That's allowed: your <b>${C[card].name}</b> is simply used up with <b>no effect</b>. Tap the button below.`;
   const guessRow = card === 1 && ui.target ? `<div class="guess">${[0, 2, 3, 4, 5, 6, 7, 8, 9].map((g) => `<button class="gface ${ui.guess === g ? 'on' : ''} ${left[g] <= 0 ? 'gone' : ''}" data-g="${g}">${faceHTML(g)}<span>${C[g].name}</span><small>${Math.max(0, left[g])} left</small></button>`).join('')}</div>` : '';
-  const label = ready ? `Play ${C[card].name}` : needsT && !ui.target ? 'Tap a player first' : 'Pick a guess';
+  const label = needsT && !targets.length ? `Play ${C[card].name} · no effect` : ready ? `Play ${C[card].name}` : needsT && !ui.target ? 'Tap a player first' : 'Pick a guess';
   return `<div class="act" data-guide="action"><div class="actt">${prompt}</div>${guessRow}<div class="btnrow"><button class="ghost" id="cx">Cancel</button><button id="go" ${ready ? '' : 'disabled'}>${label}</button></div></div>`;
 }
 function seatHTML(v, p, known, aim) {
@@ -771,7 +772,7 @@ function renderGame(v) {
   $app.querySelectorAll('.seat').forEach((el) => (el.onclick = () => {
     if (tut?.mine && ui.sel != null && el.dataset.p !== tut.target && nudge()) return;
     if (el.dataset.t) { ui.target = el.dataset.t; ui.guess = null; renderGame(v); return; }
-    if (aim) return toast(v.prot[el.dataset.p] ? `${nameOf(el.dataset.p)} is protected by a Handmaid` : `You can't pick ${nameOf(el.dataset.p)} right now`);
+    if (aim) return toast(v.prot[el.dataset.p] ? `${nameOf(el.dataset.p)} is safe this turn (Handmaid)${aim.length ? '' : ' — just tap Play below'}` : `You can't pick ${nameOf(el.dataset.p)} right now`);
     showPlayer(el.dataset.p);
   }));
   if (meAim) $app.querySelector('#meSeat .mehead').onclick = () => { ui.target = myId; ui.guess = null; renderGame(v); };
@@ -779,7 +780,7 @@ function renderGame(v) {
     const i = +el.dataset.i, c = hand[i];
     if (tut?.mine && (c !== tut.card || ui.sel != null) && nudge()) return;
     if (forced && c !== 8) return toast('Rule: the Countess must be played when you also hold a King or Prince');
-    if (ui.sel === i) { ui.sel = null; ui.target = null; ui.guess = null; } else { ui.sel = i; ui.target = null; ui.guess = null; }
+    if (ui.sel === i) { ui.sel = null; ui.target = null; ui.guess = null; } else { ui.sel = i; ui.target = null; ui.guess = null; const vt = E.TARGETED.has(c) ? E.validTargets(v, myId, c) : []; if (vt.length === 1 && !tut) ui.target = vt[0]; }
     renderGame(v);
     if (ui.sel != null && E.TARGETED.has(c)) $app.querySelector('.seats')?.scrollIntoView({ block: 'nearest' });
   }));
