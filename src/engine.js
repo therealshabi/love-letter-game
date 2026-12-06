@@ -134,7 +134,7 @@ const Engine = (() => {
   }
 
   function startRound(s) {
-    s.round++; s.phase = 'play'; s.roundResult = null; s.last = null;
+    s.round++; s.phase = 'play'; s.roundResult = null; s.last = null; s.history = [];
     s.deck = shuffle(fullDeck()); s.aside = s.deck.pop(); s.faceUp = [];
     if (s.players.length === 2) s.faceUp = [s.deck.pop(), s.deck.pop(), s.deck.pop()];
     s.hands = {}; s.discards = {}; s.out = {}; s.prot = {};
@@ -299,6 +299,7 @@ const Engine = (() => {
 
   function recordLast(s, seq0, by, card, target, guess) {
     s.last = { n: s.seq, by, card, target, guess: guess ?? null, lines: s.log.filter((l) => l.n > seq0).map((l) => l.text) };
+    (s.history = s.history || []).push(clone(s.last));
   }
   function chancellor(s, actor, a) {
     if (s.phase !== 'play' || s.turn !== actor || s.stage !== 'chancellor') return { err: 'Nothing to choose' };
@@ -311,7 +312,7 @@ const Engine = (() => {
     for (const i of ord) s.deck.unshift(hand[i]);
     s.hands[actor] = [kept];
     log(s, `${nm(s, actor)} kept one card and put ${ord.length} on the bottom of the deck.`);
-    if (s.last) { s.last.lines.push(s.log[s.log.length - 1].text); s.last.n = s.seq; }
+    if (s.last) { s.last.lines.push(s.log[s.log.length - 1].text); s.last.n = s.seq; if (s.history && s.history.length) s.history[s.history.length - 1] = clone(s.last); }
     s.stage = 'play';
     endTurn(s, actor);
   }
@@ -356,6 +357,6 @@ const Engine = (() => {
     return v;
   }
 
-  return { CARDS, TOKENS_TO_WIN, TARGETED, botMove, create, addPlayer, apply, viewFor, validTargets, mustPlayCountess, alive, fullDeck };
+  return { CARDS, TOKENS_TO_WIN, TARGETED, botMove, botKnowledge, create, addPlayer, apply, viewFor, validTargets, mustPlayCountess, alive, fullDeck };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;

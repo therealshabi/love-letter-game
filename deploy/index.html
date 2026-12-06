@@ -154,7 +154,8 @@ input::placeholder{color:#c9a9a0}
 .under{margin-top:10px;padding:10px;border-radius:12px;background:rgba(0,0,0,.25);border:1px dashed rgba(217,178,95,.4);text-align:center}
 .urow{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px;font-size:15px}
 .urow>div{display:flex;flex-direction:column;align-items:center;gap:2px}.urow small{color:var(--muted);font-size:12px}.urow .mini{margin-bottom:2px}
-.turnbar span{display:block;font:600 14px 'Cormorant Garamond';margin-top:3px;opacity:.95}
+.turnbar span.av{display:inline-flex;margin:0 4px 0 0}
+.turnbar span:not(.av){display:block;font:600 14px 'Cormorant Garamond';margin-top:3px;opacity:.95}
 .helpbtn{margin-top:8px;padding:7px 12px;font-size:12.5px;background:rgba(43,26,18,.12);color:var(--ink);box-shadow:inset 0 0 0 1.5px rgba(43,26,18,.45)}
 .refbar{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;padding:12px 14px;border-radius:14px;background:linear-gradient(160deg,var(--parch),var(--parch2));color:var(--ink);box-shadow:inset 0 0 0 2px #b08a45;font-size:15px}
 .refbar b{font-family:Cinzel;font-size:14px;color:#5a1020}.refbar span{margin-left:auto;font-size:13px;color:#7a5a4a;text-align:right}
@@ -162,7 +163,44 @@ input::placeholder{color:#c9a9a0}
 .cmp{background:rgba(0,0,0,.25);border:1px solid rgba(217,178,95,.35);border-radius:14px;padding:10px;margin:10px 0}
 .cmph{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px}.cmph .card{width:64px;flex:none}.cmp button{width:100%}
 .opp{min-height:0!important;padding:7px 8px!important}
-@media (max-height:780px){.hand .card{width:min(35vw,165px)}.spot{min-height:0;padding:6px 10px}.spot .card{width:46px}.turnbar{padding:7px 10px}.helpbtn{margin-top:5px;padding:5px 10px}}
+@media (max-height:780px){.seat{padding:5px 6px}.sstat{margin:2px 0 0}.center-play{margin:7px 0 6px;padding:6px 8px}.center-play .card{width:42px}.mehead{margin-bottom:3px}.hint{font-size:12px}.hand .card{width:min(35vw,165px)}.spot{min-height:0;padding:6px 10px}.spot .card{width:46px}.turnbar{padding:7px 10px}.helpbtn{margin-top:5px;padding:5px 10px}}
+.av{display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px;border-radius:50%;background:var(--pc);color:#1d0b10;font:800 13px Cinzel;box-shadow:0 0 0 2px rgba(0,0,0,.35);vertical-align:middle;margin-right:4px}
+.sheet h2 .av{width:28px;height:28px;font-size:15px}
+.cardsbtn{flex:none;padding:8px 12px!important;font-size:13px!important;height:42px}
+.seats{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:7px}
+.seat{position:relative;border-radius:13px;padding:7px;background:rgba(0,0,0,.28);border:1.5px solid color-mix(in srgb,var(--pc) 45%,transparent);transition:.15s;cursor:pointer}
+.seat.turn{border-color:var(--pc);box-shadow:0 0 0 2px color-mix(in srgb,var(--pc) 50%,transparent),0 0 18px color-mix(in srgb,var(--pc) 45%,transparent)}
+.seat.out{opacity:.5;filter:grayscale(.5)}.seat.dim{opacity:.35}
+.seat.can{border-color:#fff;box-shadow:0 0 0 3px var(--pc);animation:pulse 1.2s infinite}.seat.tgt,.me.tgt{box-shadow:0 0 0 4px #fff!important;animation:none}
+@keyframes pulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--pc) 35%,transparent)}}
+.shead{display:flex;align-items:center;gap:4px}.sname{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.1}
+.sname .ell{font:700 12.5px Cinzel;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.sname .ell small{font:600 9px Cinzel;opacity:.7}.sline{display:flex;align-items:center;gap:4px}.sline .backmini{width:11px;height:15px;margin:0 0 0 auto}.sline .cpu{font:600 9px Cinzel;opacity:.7}.sline .dot{width:7px;height:7px}.sname .hearts{font-size:10px;margin:0}
+.sstat{display:flex;gap:3px;align-items:center;flex-wrap:wrap;margin:3px 0 1px}.played{margin-top:4px}.badge.bot{background:rgba(255,255,255,.08);font-size:10px}
+.played{display:flex;flex-wrap:wrap;gap:3px;align-items:center}.played .none{font-size:11px;color:var(--muted)}
+.played.mine{margin-top:8px;gap:4px}.played.mine .muted{font-size:13px;margin-right:4px}
+.pc{display:inline-flex;flex-direction:column;align-items:center;justify-content:flex-start;width:23px;height:32px;border-radius:4px;border:1px solid rgba(255,255,255,.55);color:#fff;font:800 11px Cinzel;line-height:1;padding-top:2px}
+.pc svg{width:17px;height:17px;margin-top:1px}
+.saw{margin-top:4px;font-size:11.5px;background:rgba(243,220,156,.14);border-radius:6px;padding:2px 5px;color:var(--gold2)}
+.aimhint{font:700 11px Cinzel;color:#fff;text-align:center;margin-top:3px}
+.faceup{display:flex;gap:4px;align-items:center;justify-content:center;font-size:12px;color:var(--muted);margin-top:6px}
+.center-play{display:flex;gap:10px;align-items:center;margin:10px 0 8px;background:rgba(0,0,0,.32);border:1px solid rgba(217,178,95,.3);border-radius:14px;padding:8px 10px;min-height:56px;cursor:pointer}
+.center-play .card{width:52px;flex:none}.center-play.empty{justify-content:center;text-align:center}
+.ctext{font-size:14.5px;line-height:1.3;min-width:0}.cline{display:flex;flex-wrap:wrap;align-items:center;gap:3px}.cline .av{width:20px;height:20px;font-size:11px;margin:0}
+.cn{font-family:Cinzel;font-weight:700;color:var(--gold2)}.oc{font-size:12.5px;padding:1px 6px;border-radius:6px;background:rgba(255,255,255,.1)}.oc.bad{background:#7a1b1b}
+.cdetail{font-size:13px;color:#e7c9b6;margin-top:3px}
+.note{margin-top:6px;font-size:13.5px;background:rgba(94,162,230,.16);border:1px solid rgba(94,162,230,.45);border-radius:9px;padding:6px 9px;color:#e8f1fb}
+.turnbar .tipl{font-size:12.5px;opacity:.85;margin-top:5px}
+.me{border-color:color-mix(in srgb,var(--pc) 55%,transparent)!important}.me.can{border-color:#fff!important;box-shadow:0 0 0 3px var(--pc);animation:pulse 1.2s infinite}
+.mehead{gap:6px;margin-bottom:6px;cursor:default}.me.can .mehead{cursor:pointer}
+.card.notext .txt{display:none}.card.notext .nmb{top:64%}
+.act{position:sticky;bottom:0;z-index:5;margin-top:10px;background:#2a0910;border:2px solid var(--gold);border-radius:16px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(0,0,0,.5)}
+.actt{font-size:15px;text-align:center;line-height:1.3}
+.guess{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:8px}
+.gface{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 2px;border-radius:9px;background:rgba(0,0,0,.3);box-shadow:inset 0 0 0 1.5px rgba(217,178,95,.4)}
+.gface span{font:700 9.5px Cinzel;color:var(--parch)}.gface small{font-size:10px;color:var(--muted)}.gface.on{box-shadow:inset 0 0 0 2.5px #fff;background:rgba(243,220,156,.2)}.gface.gone{opacity:.45}
+.modepick{text-align:center}.modepick .chips{margin:6px 0 0}
+.hrow{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px dashed rgba(255,255,255,.08);font-size:14.5px}
+.plist .av{margin-right:0}
 .conn{position:fixed;bottom:calc(8px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font:12px Cinzel;background:#7a1b1b;color:#fff;padding:6px 12px;border-radius:10px;z-index:60}
 </style>
 </head>
@@ -344,7 +382,7 @@ function scheduleBot() {
     const a = E.botMove(E.viewFor(net.state, p.id));
     const r = E.apply(net.state, p.id, a);
     if (r.ok) { net.state = r.state; persist(); pushAll(); } else console.warn('bot', r.err, a);
-  }, s.stage === 'chancellor' ? 1800 : 3000 + Math.random() * 1200);
+  }, (s.stage === 'chancellor' ? 1800 : 3000 + Math.random() * 1200) * (qs.get('cpu') === 'fast' ? 0.08 : 1)); // ?cpu=fast is for tests only
 }
 function persist() { LS.set('ll2_host_' + net.code, { state: net.state, t: Date.now() }); }
 function closeTable() { for (const c of net.clients) if (c.connected) c.publish(base() + 'hk', '', { qos: 1, retain: true }); LS.del('ll2_host_' + net.code); }
@@ -398,7 +436,7 @@ function secureOK() {
   $app.innerHTML = `<div class="col center"><div class="seal">${sealSVG}</div><h2>${why[0]}</h2><p>${why[1]}</p><button onclick="location.reload()">Reload</button></div>`;
   return false;
 }
-function keepParams(extra) { const p = new URLSearchParams(); for (const k of ['mq']) if (qs.get(k)) p.set(k, qs.get(k)); for (const k in extra) p.set(k, extra[k]); return p.toString(); }
+function keepParams(extra) { const p = new URLSearchParams(); for (const k of ['mq', 'cpu']) if (qs.get(k)) p.set(k, qs.get(k)); for (const k in extra) p.set(k, extra[k]); return p.toString(); }
 
 /* ---------------- state in ---------------- */
 let lastSig = '';
@@ -409,6 +447,8 @@ function receive(v, on) {
   const prev = net.view; net.view = v; net.on = on || {};
   // new log lines → toast the newest one (not on first load)
   if (prev && v.phase === 'play' && v.turn === myId && (prev.turn !== myId || prev.round !== v.round)) { navigator.vibrate?.(120); }
+  if (v.phase === 'play' && v.turn === myId && v.stage === 'play' && (!prev || prev.turn !== myId || prev.round !== v.round)) for (const c of new Set(v.hands[myId] || [])) bump('ll_seenhand', c);
+  if (prev && v.last && (!prev.last || prev.last.n !== v.last.n)) bump('ll_seenplay', v.last.card);
   if (prev && prev.phase === 'play' && v.phase === 'play' && !prev.out[myId] && v.out[myId] && v.round === prev.round) ui.knocked = v.last;
   if (v.turn !== myId || v.stage !== 'play') { ui.sel = null; }
   render();
@@ -465,10 +505,21 @@ function renderHome() {
     <div class="panel col"><input id="nm" maxlength="18" placeholder="Your name" value="${esc(myName)}" autocomplete="nickname">
     ${code ? `<div class="muted">Joining table <b class="cinzel" style="color:var(--gold2)">${esc(code)}</b></div><button id="join1">Join table</button>` :
     `<button id="create">Create a table</button><div class="muted">— or join one —</div><div class="row"><input id="code" maxlength="4" placeholder="CODE" style="text-transform:uppercase;letter-spacing:.3em;text-align:center"><button id="join" style="flex:none">Join</button></div>`}
+    <div class="modepick" data-guide="mode"><div class="muted">How well do you know the game?</div><div class="chips">
+      <button class="chip ${isNew() ? 'on' : ''}" data-mode="new">New to Love Letter<small>explains cards as you go</small></button>
+      <button class="chip ${!isNew() ? 'on' : ''}" data-mode="pro">I've played before<small>just the table</small></button></div></div>
+    ${code ? '' : '<button class="ghost" id="practice">Practice against 3 CPUs</button>'}
     </div><button class="ghost" id="rules">How to play</button></div>`;
   const nm = $app.querySelector('#nm');
   const need = () => { myName = nm.value.trim().slice(0, 18); if (!myName) { nm.focus(); toast('Enter your name first'); return false; } LS.set('ll_name', myName); return true; };
   $app.querySelector('#rules').onclick = showRules;
+  $app.querySelectorAll('[data-mode]').forEach((b) => (b.onclick = () => { myName = nm.value.trim().slice(0, 18); LS.set('ll_name', myName); LS.set('ll_mode', b.dataset.mode); renderHome(); }));
+  $app.querySelector('#practice')?.addEventListener('click', async () => {
+    if (!need()) return;
+    await hostStart(genCode());
+    for (let i = 0; i < 3; i++) hostDispatch(myId, { t: 'addBot' });
+    hostDispatch(myId, { t: 'start' });
+  });
   if (code) $app.querySelector('#join1').onclick = () => need() && begin(code);
   else {
     $app.querySelector('#create').onclick = () => need() && hostStart(genCode());
@@ -486,7 +537,7 @@ function renderLobby(v) {
   $app.innerHTML = `<div class="col"><div class="center" style="margin-top:10px"><div class="muted cinzel">Table code</div><div class="code">${esc(net.code)}</div>
     <div class="row" style="justify-content:center;margin-top:8px"><button id="share">Invite friends</button><button class="ghost" id="rules">Rules</button></div></div>
     <div class="panel"><h3 style="margin:0 0 6px;color:var(--gold2)">Suitors at the table (${v.players.length}/6)</h3><ul class="plist">
-    ${v.players.map((p) => `<li><span class="dot ${net.on[p.id] ? '' : 'off'}"></span><span>${esc(p.name)}${p.id === v.host ? ' <span class="badge">host</span>' : ''}${p.id === myId ? ' <span class="badge">you</span>' : ''}${p.bot ? ' <span class="badge">🤖 CPU</span>' : ''}</span>
+    ${v.players.map((p) => `<li>${avatar(v, p.id)}<span class="dot ${net.on[p.id] ? '' : 'off'}"></span><span>${esc(p.name)}${p.id === v.host ? ' <span class="badge">host</span>' : ''}${p.id === myId ? ' <span class="badge">you</span>' : ''}${p.bot ? ' <span class="badge">🤖 CPU</span>' : ''}</span>
       ${isHost && p.id !== myId ? `<button class="ghost x" data-kick="${esc(p.id)}">Remove</button>` : ''}</li>`).join('')}</ul></div>
     ${isHost ? `${v.players.length < 6 ? '<button class="ghost" id="addbot">＋ Add CPU player</button>' : ''}<button id="start">${v.players.length < 2 ? 'Play against a CPU' : 'Deal the cards'}</button><div class="status">${v.players.length < 2 ? 'Nobody else here yet — invite friends, add CPU players, or just start and a CPU will join you.' : `First to ${E.TOKENS_TO_WIN[v.players.length]} tokens wins. Keep this screen open — your phone is the table.`}</div>`
       : `<div class="status">Waiting for ${esc(nameOf(v.host))} to deal…</div><button class="ghost" id="leave">Leave table</button>`}${refCardHTML(null)}</div>`;
@@ -525,72 +576,156 @@ function refCardHTML(v) {
   return `<div class="ref" id="ref"><div class="refh"><span class="cinzel">Reference card</span>${left ? '<span class="muted">left = not seen yet</span>' : '<span class="muted">count in deck</span>'}</div>
   ${Object.keys(C).map((k) => `<button class="rrow" data-c="${k}"><span class="rv" style="background:${COLORS[k][0]}">${k}</span><span class="rt"><b>${C[k].name}</b> <i>×${C[k].count}</i><br><span>${POWER[k]}</span></span>${left ? `<span class="rl ${left[k] > 0 ? '' : 'z'}">${Math.max(0, left[k])}<small>left</small></span>` : ''}</button>`).join('')}</div>`;
 }
-function lastMoveHTML(v) {
-  const L = v.last;
-  if (!L) return `<div class="spot"><div class="spott muted">${v.phase === 'play' ? `Round ${v.round} started — ${esc(nameOf(v.turn))} goes first.` : ''}</div></div>`;
-  const fresh = L.n !== ui.lastSpot; ui.lastSpot = L.n;
-  return `<div class="spot ${fresh ? 'pop' : ''}" id="spot">${cardHTML(L.card, { cls: 'small' })}<div class="spott"><div class="cinzel spoth">Last move · ${L.by === myId ? 'You' : esc(nameOf(L.by))}</div>
-    ${L.lines.map((t) => `<div>${esc(t)}</div>`).join('')}<div class="muted" style="font-size:12px;margin-top:2px">tap for full history</div></div></div>`;
+/* ---------- who's who: one colour and initial per player, used everywhere ---------- */
+const PCOL = ['#e8a33d', '#3fb6a8', '#a08ae6', '#e66f82', '#7fbf55', '#5ea2e6'];
+const pcolor = (v, id) => PCOL[Math.max(0, v.players.findIndex((p) => p.id === id)) % PCOL.length];
+function avatar(v, id, cls = '') {
+  const p = v.players.find((x) => x.id === id) || { name: '?' };
+  return `<span class="av ${cls}" style="--pc:${pcolor(v, id)}" aria-hidden="true">${esc((p.name || '?').trim().charAt(0).toUpperCase())}</span>`;
 }
+const who = (v, id) => id === myId ? 'You' : esc(nameOf(id));
+const mode = () => LS.get('ll_mode', 'new');
+const isNew = () => mode() !== 'pro';
+const faceHTML = (c, extra = '') => `<span class="pc" style="background:${COLORS[c][0]}" title="${C[c].name}" ${extra}><b>${c}</b><svg viewBox="0 0 80 80">${ART[c]}</svg></span>`;
+const counts = (k) => LS.get(k, {});
+function bump(k, c) { const m = counts(k); m[c] = (m[c] || 0) + 1; LS.set(k, m); }
+
+/* what this player legitimately knows about other hands (Priest peeks, Baron compares, King swaps) */
+function knownCards(v) {
+  const k = E.botKnowledge(v), hist = v.history || [];
+  for (const pid in k) {
+    const r = [...v.reveals].reverse().find((x) => x.round === v.round && (x.who === pid || x.a === pid || x.b === pid));
+    if (r && hist.some((h) => h.n > r.n && ((h.card === 7 && (h.by === pid || h.target === pid)) || (h.card === 5 && h.target === pid)))) delete k[pid];
+  }
+  return k;
+}
+function shortOutcome(L) {
+  const out = L.lines.find((t) => / is out of the round/.test(t));
+  if (out) return `<span class="oc bad">${esc(out.replace(/^💔\s*/, '').replace(/ is out of the round.*/, ''))} out</span>`;
+  if (L.lines.some((t) => /Wrong guess/.test(t))) return '<span class="oc">wrong guess</span>';
+  if (L.lines.some((t) => /tie/.test(t))) return '<span class="oc">tie</span>';
+  if (L.card === 4) return '<span class="oc">safe</span>';
+  return '';
+}
+function centerHTML(v) {
+  const L = v.last;
+  if (!L) return `<div class="center-play empty" id="cplay"><div class="ctext">${v.phase === 'play' ? `Round ${v.round} — ${avatar(v, v.turn)} <b>${who(v, v.turn)}</b> ${v.turn === myId ? 'go' : 'goes'} first.` : ''}</div></div>`;
+  const line = `${avatar(v, L.by)}<b>${who(v, L.by)}</b> <span class="cn">${C[L.card].name}</span>${L.target ? ` → ${avatar(v, L.target)}<b>${who(v, L.target)}</b>` : ''}${L.guess != null && L.card === 1 ? ` <span class="cn">“${C[L.guess].name}?”</span>` : ''} ${shortOutcome(L)}`;
+  const seenPlays = counts('ll_seenplay');
+  const note = isNew() && (seenPlays[L.card] || 0) < 3 ? `<div class="note" data-guide="note"><b>${C[L.card].name}:</b> ${POWER[L.card]}.</div>` : '';
+  const detail = '';
+  return `<div class="center-play" id="cplay" data-guide="lastmove">${cardHTML(L.card, { cls: 'small', attr: 'id="ccard"' })}<div class="ctext"><div class="cline">${line}</div>${detail}${note}</div></div>`;
+}
+function bannerHTML(v, myTurn, forced) {
+  const turnP = v.players.find((p) => p.id === v.turn), me = v.players.find((p) => p.id === myId);
+  const nw = isNew();
+  if (v.phase !== 'play') return '';
+  if (!me) return `<div class="turnbar" data-guide="banner">Watching<span>This game started before you joined.</span></div>`;
+  if (v.out[myId]) return `<div class="turnbar off" data-guide="banner">You're out this round${nw ? '<span>Watch the others — you\'re back in next round.</span>' : ''}</div>`;
+  if (myTurn && v.stage === 'chancellor') return `<div class="turnbar mine" data-guide="banner">Your turn: Chancellor<span>Keep one card, return the others.</span></div>`;
+  if (myTurn) {
+    if (forced) return `<div class="turnbar mine" data-guide="banner">Your turn<span>You must play the Countess — it can't stay with a King or Prince.</span></div>`;
+    if (ui.sel != null) return '';
+    return `<div class="turnbar mine" data-guide="banner">Your turn${nw ? `<span>Tap a card to play it. You keep the other one.</span><button class="helpbtn" id="help">Not sure which? Compare my 2 cards</button>` : '<span>Tap a card to play it.</span>'}</div>`;
+  }
+  return `<div class="turnbar" data-guide="banner">${avatar(v, v.turn)} ${esc(nameOf(v.turn))}${turnP?.bot ? ' (CPU)' : ''} is playing${nw ? '<span>Nothing for you to do right now — your turn is coming.</span>' : ''}</div>`;
+}
+function actionHTML(v, hand) {
+  if (ui.sel == null) return '';
+  const card = hand[ui.sel]; if (card == null) return '';
+  const needsT = E.TARGETED.has(card), targets = E.validTargets(v, myId, card);
+  const ready = !needsT || !targets.length || (ui.target && (card !== 1 || ui.guess != null));
+  const left = unseen(v);
+  let prompt;
+  if (isNew()) prompt = needsT && targets.length && !ui.target ? `<b>${C[card].name}:</b> tap ${card === 5 ? 'any player (even yourself)' : 'a player'} on the table.` : plainEffect(v, card, ui.target, ui.guess);
+  else prompt = needsT && targets.length && !ui.target ? `<b>${C[card].name}</b> — tap a player` : card === 1 && ui.target && ui.guess == null ? `<b>Guard</b> on ${who(v, ui.target)} — pick a guess` : `<b>Play ${C[card].name}</b>${ui.target ? ` on ${who(v, ui.target)}` : ''}${ui.guess != null ? `: “${C[ui.guess].name}?”` : ''}`;
+  if (needsT && !targets.length) prompt = `<b>${C[card].name}:</b> nobody can be picked (everyone else is out or protected), so it does nothing.`;
+  const guessRow = card === 1 && ui.target ? `<div class="guess">${[0, 2, 3, 4, 5, 6, 7, 8, 9].map((g) => `<button class="gface ${ui.guess === g ? 'on' : ''} ${left[g] <= 0 ? 'gone' : ''}" data-g="${g}">${faceHTML(g)}<span>${C[g].name}</span><small>${Math.max(0, left[g])} left</small></button>`).join('')}</div>` : '';
+  const label = ready ? `Play ${C[card].name}` : needsT && !ui.target ? 'Tap a player first' : 'Pick a guess';
+  return `<div class="act" data-guide="action"><div class="actt">${prompt}</div>${guessRow}<div class="btnrow"><button class="ghost" id="cx">Cancel</button><button id="go" ${ready ? '' : 'disabled'}>${label}</button></div></div>`;
+}
+function seatHTML(v, p, known, aim) {
+  const goal = v.goal || E.TOKENS_TO_WIN[v.players.length];
+  const out = v.out[p.id], prot = v.prot[p.id], turn = v.turn === p.id;
+  const can = aim && aim.includes(p.id), dim = aim && !can;
+  const k = known[p.id];
+  return `<div class="seat ${turn ? 'turn' : ''} ${out ? 'out' : ''} ${can ? 'can' : ''} ${dim ? 'dim' : ''} ${ui.target === p.id ? 'tgt' : ''}" style="--pc:${pcolor(v, p.id)}" data-p="${esc(p.id)}" ${can ? `data-t="${esc(p.id)}"` : ''}>
+    <div class="shead">${avatar(v, p.id)}<div class="sname"><span class="ell" title="${esc(p.name)}">${esc(p.name.split(' ')[0])}</span>
+      <span class="sline"><span class="hearts">${hearts(p.tokens, goal)}</span>${dot(p.id)}${p.bot ? '<small class="cpu">CPU</small>' : ''}${!out ? '<span class="backmini" title="holding 1 card"></span>' : ''}</span></div></div>
+    ${turn || out || prot ? `<div class="sstat">${turn ? `<span class="badge t">${p.bot ? 'playing…' : 'their turn'}</span>` : out ? `<span class="badge">${v.left[p.id] ? 'left' : 'out'}</span>` : '<span class="badge sh">🛡 safe</span>'}</div>` : ''}
+    <div class="played">${(v.discards[p.id] || []).map((c) => faceHTML(c)).join('') || '<span class="none">no cards played</span>'}</div>
+    ${k && !out ? `<div class="saw" data-guide="saw">👁 You saw: <b>${C[k.card].name}</b></div>` : ''}
+    ${can ? `<div class="aimhint">tap to pick</div>` : ''}</div>`;
+}
+const dot = (id) => `<span class="dot ${net.on[id] ? '' : 'off'}"></span>`;
 function renderGame(v) {
   const me = v.players.find((p) => p.id === myId);
   const goal = v.goal || E.TOKENS_TO_WIN[v.players.length];
   const myTurn = v.phase === 'play' && v.turn === myId;
   const hand = v.hands[myId] || [];
   const forced = myTurn && E.mustPlayCountess(hand);
-  const turnP = v.players.find((p) => p.id === v.turn);
-  const oppHTML = seatOrder(v).map((p, k) => {
-    const out = v.out[p.id], prot = v.prot[p.id], turn = v.turn === p.id;
-    return `<div class="opp ${turn ? 'turn' : ''} ${out ? 'out' : ''}" data-p="${esc(p.id)}">
-      <div class="nm"><span class="dot ${net.on[p.id] ? '' : 'off'}"></span><span class="ell">${p.bot ? '🤖 ' : ''}${esc(p.name)}</span></div>
-      <div class="hearts">${hearts(p.tokens, goal)}</div>
-      <div class="st">${turn ? `<span class="badge t">${p.bot ? 'playing…' : 'their turn'}</span>` : out ? `<span class="badge">${v.left[p.id] ? 'left' : 'out'}</span>` : prot ? '<span class="badge sh">🛡 safe</span>' : `<span class="muted">${k === 0 && v.phase === 'play' && !myTurn ? '' : ''}</span>`}
-        ${!out ? (v.hands[p.id] || []).map(() => '<span class="backmini"></span>').join('') : ''}</div>
-      <div class="minis">${(v.discards[p.id] || []).map(miniHTML).join('')}</div></div>`;
-  }).join('');
-  let bar = '';
-  if (v.phase === 'play') {
-    if (!me) bar = `<div class="turnbar" data-guide="banner">Watching<span>This game started before you joined.</span></div>`;
-    else if (v.out[myId]) bar = `<div class="turnbar off" data-guide="banner">You're out this round<span>Nothing to do — watch the others. You're back in next round.</span></div>`;
-    else if (myTurn && v.stage === 'chancellor') bar = `<div class="turnbar mine" data-guide="banner">Your turn: Chancellor<span>Pick the one card you want to keep.</span></div>`;
-    else if (myTurn) bar = `<div class="turnbar mine" data-guide="banner">Your turn!<span>${forced ? 'You must play the Countess — it can\'t stay in your hand with a King or Prince.' : 'Tap the card you want to play. You keep the other one.'}</span>${forced ? '' : '<button class="helpbtn" id="help">Not sure? Compare my 2 cards</button>'}</div>`;
-    else bar = `<div class="turnbar" data-guide="banner">${esc(nameOf(v.turn))}${turnP?.bot ? ' (CPU)' : ''} is playing<span>Nothing to do right now — your turn is coming.</span></div>`;
-  }
+  if (!(myTurn && v.stage === 'play')) { ui.sel = null; ui.target = null; ui.guess = null; }
+  const selCard = ui.sel != null ? hand[ui.sel] : null;
+  const aim = selCard != null && E.TARGETED.has(selCard) ? E.validTargets(v, myId, selCard) : null;
+  const known = knownCards(v);
+  const seen = counts('ll_seenhand');
+  const notes = isNew() && myTurn && v.stage === 'play' && ui.sel == null ? [...new Set(hand)].filter((c) => (seen[c] || 0) < 3).map((c) => `<div class="note" data-guide="note"><b>New card: ${C[c].name}.</b> ${POWER[c]}.</div>`).join('') : '';
+  const meAim = aim && aim.includes(myId);
   $app.innerHTML = `
-  <div class="top"><div class="tinfo"><b>Round ${v.round} · first to ${goal}♥ wins</b><span>Table ${esc(net.code)} · ${v.deckCount} card${v.deckCount === 1 ? '' : 's'} left in deck</span></div>
-    <button class="ghost iconbtn" id="jref" aria-label="Reference card">📜</button><button class="ghost iconbtn" id="menu" aria-label="Menu">☰</button></div>
-  ${bar}
-  <div class="me ${myTurn ? 'turn' : ''}">
-    <div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="cinzel" style="font-size:14px">Your hand${v.prot[myId] ? ' <span class="badge sh">🛡 safe</span>' : ''}</span>
-      <span class="hearts" style="margin:0">${me ? hearts(me.tokens, goal) : ''}</span></div>
-    <div class="hand">${v.out[myId] ? '<div class="muted" style="padding:30px 0">Out for this round</div>' : hand.map((c, i) => `<div class="slot">${cardHTML(c, { cls: (ui.sel === i ? 'sel ' : '') + (forced && c !== 8 ? 'locked' : ''), attr: `data-i="${i}"` })}${myTurn && v.stage === 'play' ? `<div class="hint ${forced && c !== 8 ? 'no' : ''}">${forced && c !== 8 ? 'must keep' : 'Tap to play'}</div>` : ''}</div>`).join('')}</div>
-    ${(v.discards[myId] || []).length ? `<div class="row" style="margin-top:10px;gap:6px"><span class="muted" style="font-size:13px">You played</span><div class="minis">${v.discards[myId].map(miniHTML).join('')}</div></div>` : ''}
+  <div class="top"><div class="tinfo"><b>Round ${v.round} · first to ${goal}♥</b><span>${v.deckCount} card${v.deckCount === 1 ? '' : 's'} left in the deck · table ${esc(net.code)}</span></div>
+    <button class="ghost cardsbtn" id="cards" data-guide="reference">📖 Cards</button><button class="ghost iconbtn" id="menu" aria-label="Menu">☰</button></div>
+  <div class="seats">${seatOrder(v).map((p) => seatHTML(v, p, known, aim)).join('')}</div>
+  ${v.faceUp.length ? `<div class="faceup">Removed face up this round: ${v.faceUp.map((c) => faceHTML(c)).join('')}</div>` : ''}
+  ${centerHTML(v)}
+  ${bannerHTML(v, myTurn, forced)}
+  <div class="me ${myTurn ? 'turn' : ''} ${meAim ? 'can' : ''} ${ui.target === myId ? 'tgt' : ''}" id="meSeat" style="--pc:${pcolor(v, myId)}" ${meAim ? `data-t="${esc(myId)}"` : ''}>
+    <div class="row mehead">${me ? avatar(v, myId) : ''}<span class="cinzel">You${v.prot[myId] ? ' <span class="badge sh">🛡 safe</span>' : ''}</span>${meAim ? '<span class="aimhint">tap here to pick yourself</span>' : ''}<span class="hearts" style="margin-left:auto">${me ? hearts(me.tokens, goal) : ''}</span></div>
+    <div class="hand">${v.out[myId] ? '<div class="muted" style="padding:24px 0">Out for this round</div>' : hand.map((c, i) => `<div class="slot">${cardHTML(c, { cls: (ui.sel === i ? 'sel ' : '') + (forced && c !== 8 ? 'locked ' : '') + (!isNew() && ui.sel !== i ? 'notext' : ''), attr: `data-i="${i}"` })}${myTurn && v.stage === 'play' ? `<div class="hint ${forced && c !== 8 ? 'no' : ''}">${forced && c !== 8 ? 'must keep' : ui.sel === i ? 'tap again to cancel' : 'tap to play'}</div>` : ''}</div>`).join('')}</div>
+    ${notes}
+    ${(v.discards[myId] || []).length ? `<div class="played mine"><span class="muted">You played</span>${v.discards[myId].map((c) => faceHTML(c)).join('')}</div>` : ''}
+    ${Object.keys(known).length && !isNew() ? '' : ''}
   </div>
-  ${lastMoveHTML(v)}
-  <div class="lbl">Other players <span class="muted">· in turn order →</span></div>
-  <div class="opps">${oppHTML}</div>
-  ${v.faceUp.length ? `<div class="row" style="margin-top:8px;gap:6px;justify-content:center"><span class="muted" style="font-size:13px">Removed face up this round:</span>${v.faceUp.map(miniHTML).join('')}</div>` : ''}
-  <button class="refbar" id="refbar" data-guide="reference">📜 <b>Reference card</b><span>What does each card do? Tap to see.</span></button>`;
+  ${actionHTML(v, hand)}`;
   $app.querySelector('#menu').onclick = showMenu;
-  $app.querySelector('#jref').onclick = () => showRefSheet();
-  $app.querySelector('#refbar').onclick = () => showRefSheet();
+  $app.querySelector('#cards').onclick = () => showRefSheet();
   $app.querySelector('#help')?.addEventListener('click', () => showCompare(v));
-  $app.querySelector('.spot').onclick = showHistory;
-  $app.querySelectorAll('.rrow').forEach((b) => (b.onclick = () => showCard(+b.dataset.c)));
-  $app.querySelectorAll('.opp').forEach((el) => (el.onclick = () => showPlayer(el.dataset.p)));
+  $app.querySelector('#cplay').onclick = showHistory;
+  $app.querySelectorAll('.seat').forEach((el) => (el.onclick = () => {
+    if (el.dataset.t) { ui.target = el.dataset.t; ui.guess = null; renderGame(v); return; }
+    if (aim) return toast(v.prot[el.dataset.p] ? `${nameOf(el.dataset.p)} is protected by a Handmaid` : `You can't pick ${nameOf(el.dataset.p)} right now`);
+    showPlayer(el.dataset.p);
+  }));
+  if (meAim) $app.querySelector('#meSeat .mehead').onclick = () => { ui.target = myId; ui.guess = null; renderGame(v); };
   if (myTurn && v.stage === 'play') $app.querySelectorAll('.hand .card').forEach((el) => (el.onclick = () => {
     const i = +el.dataset.i, c = hand[i];
     if (forced && c !== 8) return toast('Rule: the Countess must be played when you also hold a King or Prince');
-    ui.sel = i; ui.target = null; ui.guess = null; renderGame(v); playSheet(v, c);
+    if (ui.sel === i) { ui.sel = null; ui.target = null; ui.guess = null; } else { ui.sel = i; ui.target = null; ui.guess = null; }
+    renderGame(v);
+    if (ui.sel != null && E.TARGETED.has(c)) $app.querySelector('.seats')?.scrollIntoView({ block: 'nearest' });
   }));
-  if ((ui.sheet === 'chanc' && !(myTurn && v.stage === 'chancellor')) || (ui.sheet === 'play' && !(myTurn && v.stage === 'play'))) closeSheet();
+  $app.querySelectorAll('[data-g]').forEach((b) => (b.onclick = () => { ui.guess = +b.dataset.g; renderGame(v); }));
+  $app.querySelector('#cx')?.addEventListener('click', () => { ui.sel = null; ui.target = null; ui.guess = null; renderGame(v); });
+  $app.querySelector('#go')?.addEventListener('click', () => {
+    const card = hand[ui.sel];
+    if (card === 9 && !confirm('Playing the Princess knocks you out of the round. Play it anyway?')) return;
+    if (card === 5 && ui.target === myId && hand.includes(9) && !confirm('You would throw away your Princess and be out. Do it anyway?')) return;
+    send({ t: 'play', card, target: ui.target, guess: ui.guess }); ui.sel = null; ui.target = null; ui.guess = null;
+  });
+  if (ui.sheet === 'chanc' && !(myTurn && v.stage === 'chancellor')) closeSheet();
   if (myTurn && v.stage === 'chancellor' && ui.sheet !== 'chanc') chancSheet(v);
+  animatePlay(v);
 }
-function showRefSheet() {
-  const s = sheet(refCardHTML(net.view) + `<div class="btnrow"><button id="cl">Close</button></div>`);
-  ui.sheet = 'info';
-  s.querySelectorAll('.rrow').forEach((b) => (b.onclick = () => showCard(+b.dataset.c)));
-  s.querySelector('#cl').onclick = () => { closeSheet(); render(); };
+/* the card just played flies out of the seat of whoever played it */
+function animatePlay(v) {
+  const L = v.last; if (!L || ui.animN === L.n) return;
+  const first = ui.animN === undefined; ui.animN = L.n; if (first) return;
+  const card = document.getElementById('ccard');
+  const from = L.by === myId ? document.getElementById('meSeat') : document.querySelector(`.seat[data-p="${CSS.escape(L.by)}"]`);
+  if (!card || !from || !card.animate) return;
+  const a = from.getBoundingClientRect(), b = card.getBoundingClientRect();
+  card.animate([{ transform: `translate(${a.left + a.width / 2 - b.left - b.width / 2}px, ${a.top + a.height / 2 - b.top - b.height / 2}px) scale(.45)`, opacity: .3 }, { transform: 'none', opacity: 1 }], { duration: 550, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  const t = L.target && (L.target === myId ? document.getElementById('meSeat') : document.querySelector(`.seat[data-p="${CSS.escape(L.target)}"]`));
+  t?.animate([{ boxShadow: '0 0 0 0 var(--pc)' }, { boxShadow: '0 0 0 6px transparent' }], { duration: 900, delay: 350 });
 }
 function showCompare(v) {
   const hand = v.hands[myId];
@@ -602,7 +737,27 @@ function showCompare(v) {
     <div class="btnrow"><button class="ghost" id="cl">Back</button></div>`);
   ui.sheet = 'info';
   s.querySelector('#cl').onclick = () => { closeSheet(); render(); };
-  s.querySelectorAll('[data-play]').forEach((b) => (b.onclick = () => { const i = +b.dataset.play; closeSheet(); ui.sel = i; ui.target = null; ui.guess = null; renderGame(v); playSheet(v, hand[i]); }));
+  s.querySelectorAll('[data-play]').forEach((b) => (b.onclick = () => { closeSheet(); ui.sel = +b.dataset.play; ui.target = null; ui.guess = null; renderGame(v); }));
+}
+function showPlayer(pid) {
+  const v = net.view, p = v.players.find((x) => x.id === pid); if (!p) return;
+  const hist = (v.history || []).filter((h) => h.by === pid || h.target === pid);
+  const k = knownCards(v)[pid];
+  const s = sheet(`<h2>${avatar(v, pid)} ${esc(p.name)}</h2><p class="center muted">${p.tokens} ♥ · ${v.out[pid] ? 'out of the round' : v.prot[pid] ? 'protected by a Handmaid' : 'in the round'}</p>
+    ${k && !v.out[pid] ? `<div class="what" data-guide="saw">👁 You saw their card earlier this round: <b>${C[k.card].name} (${k.card})</b>. They still have it unless they've played it.</div>` : ''}
+    <div class="center cinzel" style="color:var(--gold2);margin-top:10px">This round</div>
+    <div class="hist">${hist.length ? hist.map((h) => `<div class="hrow">${faceHTML(h.card)}<span>${h.lines.map(esc).join(' ')}</span></div>`).join('') : '<div class="muted center">Nothing yet.</div>'}</div>
+    ${v.host === myId && pid !== myId && !v.left[pid] ? `<button class="ghost" id="kick" style="width:100%;margin-top:8px">Remove ${esc(p.name)} from the game</button>` : ''}<div class="btnrow"><button id="cl">Close</button></div>`);
+  ui.sheet = 'info';
+  s.querySelector('#cl').onclick = () => { closeSheet(); render(); };
+  s.querySelector('#kick')?.addEventListener('click', () => { if (confirm(`Remove ${p.name}? Their hand is discarded and they leave the game.`)) { closeSheet(); send({ t: 'kick', id: pid }); } });
+}
+
+function showRefSheet() {
+  const s = sheet(refCardHTML(net.view) + `<div class="btnrow"><button id="cl">Close</button></div>`);
+  ui.sheet = 'info';
+  s.querySelectorAll('.rrow').forEach((b) => (b.onclick = () => showCard(+b.dataset.c)));
+  s.querySelector('#cl').onclick = () => { closeSheet(); render(); };
 }
 function showHistory() {
   const v = net.view;
@@ -633,40 +788,14 @@ function plainEffect(v, card, target, guess) {
     case 9: return '<b>You will be out of the round!</b> Usually you want to keep the Princess.';
   }
 }
-function playSheet(v, card) {
-  const targets = E.validTargets(v, myId, card);
-  const needsT = E.TARGETED.has(card);
-  const left = unseen(v);
-  const draw = () => {
-    const ready = !needsT || targets.length === 0 || (ui.target && (card !== 1 || ui.guess != null));
-    const s = sheet(`<h2>Play ${C[card].name}?</h2><div class="cardrow">${cardHTML(card)}</div>
-      ${needsT ? (targets.length ? `<div class="step">Step 1 · ${card === 5 ? 'Choose any player' : 'Choose a player'}</div>
-        <div class="chips">${targets.map((id) => `<button class="chip ${ui.target === id ? 'on' : ''}" data-t="${esc(id)}">${id === myId ? 'Myself' : esc(nameOf(id))}</button>`).join('')}</div>
-        ${v.players.some((p) => p.id !== myId && v.prot[p.id] && !v.out[p.id]) ? '<div class="center muted" style="font-size:13px">🛡 Players protected by a Handmaid can\'t be picked.</div>' : ''}`
-        : `<p class="center muted">Nobody can be picked right now (everyone else is out or protected), so this card does nothing.</p>`) : ''}
-      ${card === 1 && ui.target ? `<div class="step">Step 2 · Guess their card</div><div class="chips">${[0, 2, 3, 4, 5, 6, 7, 8, 9].map((g) => `<button class="chip ${ui.guess === g ? 'on' : ''}" data-g="${g}" ${left[g] <= 0 ? 'style="opacity:.45"' : ''}>${g} · ${C[g].name}<small>${Math.max(0, left[g])} hidden</small></button>`).join('')}</div>` : ''}
-      <div class="what">${plainEffect(v, card, ui.target, ui.guess)}</div>
-      <div class="btnrow"><button class="ghost" id="cx">Back</button><button id="go" ${ready ? '' : 'disabled'}>${ready ? 'Play ' + C[card].name : needsT && !ui.target ? 'Choose a player' : 'Guess a card'}</button></div>`);
-    ui.sheet = 'play';
-    s.querySelectorAll('[data-t]').forEach((b) => (b.onclick = () => { ui.target = b.dataset.t; draw(); }));
-    s.querySelectorAll('[data-g]').forEach((b) => (b.onclick = () => { ui.guess = +b.dataset.g; draw(); }));
-    s.querySelector('#cx').onclick = () => { closeSheet(); ui.sel = null; render(); };
-    s.querySelector('#go').onclick = () => {
-      if (card === 9 && !confirm('Playing the Princess knocks you out of the round. Play it anyway?')) return;
-      if (card === 5 && ui.target === myId && v.hands[myId].includes(9) && !confirm('You would throw away your Princess and be out. Do it anyway?')) return;
-      closeSheet(); send({ t: 'play', card, target: ui.target, guess: ui.guess }); ui.sel = null;
-    };
-  };
-  draw();
-}
 function showTips(force) {
   if (!force && LS.get('ll_tips_seen')) return false;
   LS.set('ll_tips_seen', 1);
   const s = sheet(`<h2>How a turn works</h2>
     <div class="tip"><b>1</b><div>You always hold <b>1 card</b>. When it's your turn you draw a second one.</div></div>
-    <div class="tip"><b>2</b><div><b>Tap one card to play it</b> and follow the steps. You keep the other card — higher numbers are stronger.</div></div>
+    <div class="tip"><b>2</b><div><b>Tap a card to play it.</b> If it needs a target, the players you can pick light up — <b>tap their seat</b>. You keep the other card.</div></div>
     <div class="tip"><b>3</b><div>Win the round by being <b>the last player left</b>, or holding <b>the highest card</b> when the deck runs out. Each win gives a ♥.</div></div>
-    <div class="tip"><b>?</b><div>Everyone gets a <b>reference card</b> at the bottom of the screen (or tap 📜). It explains every card's power and how many are still hidden.</div></div>
+    <div class="tip"><b>?</b><div>Each player has their own <b>colour</b>, and the cards they played sit in front of their seat. Tap <b>📖 Cards</b> any time to see what every card does.</div></div>
     <div class="btnrow"><button id="ok">Let's play</button></div>`, { mid: true, dismiss: false });
   ui.sheet = 'tips';
   s.querySelector('#ok').onclick = () => { closeSheet(); render(); showReveals(); };
@@ -714,7 +843,7 @@ function renderRoundEnd(v) {
   const rows = v.players.map((p) => {
     const won = rr.winners.includes(p.id), h = rr.hands[p.id] || [];
     return `<div class="res">${h.length ? cardHTML(h[0], { cls: 'small' }) : '<div style="width:52px" class="center muted">out</div>'}
-      <div class="who"><div class="${won ? 'win' : ''}">${esc(p.name)}${p.id === myId ? ' (you)' : ''} ${won ? '🏆' : ''}${rr.spy === p.id ? ' 🕵️+1' : ''}</div><div class="hearts">${hearts(p.tokens, goal)}</div></div></div>`;
+      <div class="who"><div class="${won ? 'win' : ''}">${avatar(v, p.id)} ${esc(p.name)}${p.id === myId ? ' (you)' : ''} ${won ? '🏆' : ''}${rr.spy === p.id ? ' 🕵️+1' : ''}</div><div class="hearts">${hearts(p.tokens, goal)}</div></div></div>`;
   }).join('');
   const champs = (v.gameWinners || []).map((id) => esc(nameOf(id))).join(' & ');
   const html = `<h2>${over ? '👑 ' + champs + ' wins the game!' : 'Round ' + v.round + ' over'}</h2>
@@ -724,28 +853,18 @@ function renderRoundEnd(v) {
   s.querySelector('#nx')?.addEventListener('click', () => { closeSheet(); send({ t: over ? 'again' : 'next' }); });
 }
 
-function showPlayer(pid) {
-  const v = net.view, p = v.players.find((x) => x.id === pid); if (!p) return;
-  const d = v.discards[pid] || [];
-  const s = sheet(`<h2>${esc(p.name)}</h2><p class="center muted">${p.tokens} favor token${p.tokens === 1 ? '' : 's'} · ${v.out[pid] ? 'out of the round' : v.prot[pid] ? 'protected by Handmaid' : 'in the round'}</p>
-    <div class="center cinzel" style="color:var(--gold2)">Played this round</div><div class="cardrow" style="flex-wrap:wrap">${d.length ? d.map((c) => cardHTML(c, { cls: 'small' })).join('') : '<span class="muted">nothing yet</span>'}</div>
-    ${v.host === myId && pid !== myId && !v.left[pid] ? `<button class="ghost" id="kick" style="width:100%;margin-top:8px">Remove ${esc(p.name)} from the game</button>` : ''}<div class="btnrow"><button id="cl">Close</button></div>`);
-  ui.sheet = 'info';
-  s.querySelector('#cl').onclick = () => { closeSheet(); render(); };
-  s.querySelector('#kick')?.addEventListener('click', () => { if (confirm(`Remove ${p.name}? Their hand is discarded and they leave the game.`)) { closeSheet(); send({ t: 'kick', id: pid }); } });
-}
-
 function showMenu() {
   const v = net.view, left = unseen(v);
   const s = sheet(`<h2>Card tracker</h2><p class="center muted" style="margin-top:0">Cards not yet seen by you (in deck, hidden, or in other hands)</p>
     <div class="chips">${Object.keys(C).map((k) => `<span class="chip">${k} · ${C[k].name}<small>${left[k]} of ${C[k].count}</small></span>`).join('')}</div>
-    <div class="btnrow"><button class="ghost" id="r">Rules</button><button class="ghost" id="tp">How a turn works</button></div><div class="btnrow"><button class="ghost" id="hs">History</button><button class="ghost" id="inv">Invite link</button></div>
+    <div class="btnrow"><button class="ghost" id="r">Rules</button><button class="ghost" id="tp">How a turn works</button></div><div class="btnrow"><button class="ghost" id="hs">History</button><button class="ghost" id="inv">Invite link</button></div><div class="btnrow"><button class="ghost" id="md">${isNew() ? 'Switch to: I\'ve played before' : 'Switch to: explain cards as I go'}</button></div>
     <div class="btnrow"><button class="ghost" id="lv">${v.host === myId ? 'Close table' : 'Leave game'}</button><button id="cl">Back to game</button></div>`);
   ui.sheet = 'menu';
   s.querySelector('#cl').onclick = () => { closeSheet(); render(); };
   s.querySelector('#r').onclick = showRules;
   s.querySelector('#tp').onclick = () => showTips(true);
   s.querySelector('#hs').onclick = showHistory;
+  s.querySelector('#md').onclick = () => { LS.set('ll_mode', isNew() ? 'pro' : 'new'); closeSheet(); render(); toast(isNew() ? 'Cards will be explained as you go' : 'Just the table — tap 📖 Cards any time'); };
   s.querySelector('#inv').onclick = async () => { const link = location.origin + location.pathname + '?' + keepParams({ room: net.code }); try { await navigator.clipboard.writeText(link); toast('Invite link copied'); } catch { prompt('Copy this link', link); } };
   s.querySelector('#lv').onclick = () => {
     if (v.host === myId) { if (!confirm('Close the table for everyone?')) return; closeTable(); setTimeout(goHome, 600); }
@@ -769,7 +888,7 @@ function showRules() {
 // boot
 const code0 = (qs.get('room') || '').toUpperCase();
 if (code0 && myName) begin(code0); else render();
-window.__ll = { net, E, send, myId };
+window.__ll = { net, E, send, myId, push: () => net.role === 'host' && pushAll() };
 })();
 </script>
 </body>

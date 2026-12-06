@@ -12,7 +12,7 @@ import asyncio, random, sys, time, json
 from playwright.async_api import async_playwright
 GAMES = int(sys.argv[1]) if len(sys.argv) > 1 else 3
 SEED = int(sys.argv[2]) if len(sys.argv) > 2 else 1
-BASE = 'http://127.0.0.1:8081/?mq=ws://127.0.0.1:8888'
+BASE = 'http://127.0.0.1:8081/?mq=ws://127.0.0.1:8888&cpu=fast'
 STALL_S, HANG_S = 25, 4
 rnd = random.Random(SEED)
 
@@ -71,14 +71,16 @@ async def human_step(pg, who):
     if v['phase'] != 'play' or not v['mine'] or v['stage'] != 'play' or v['out']:
         # idle people fiddle: scroll, peek at the reference card, open and close the menu
         x = rnd.random()
-        if x < .15 and await pg.locator('#jref').count():
-            await tap(pg, pg.locator(rnd.choice(['#jref', '#refbar']))); await asyncio.sleep(.4)
+        if x < .15 and await pg.locator('#cards').count():
+            await tap(pg, pg.locator('#cards')); await asyncio.sleep(.4)
+            if rnd.random() < .5 and await pg.locator('#layer .rrow').count():
+                await tap(pg, pg.locator('#layer .rrow').nth(rnd.randrange(10))); await asyncio.sleep(.3)
             if await pg.locator('#layer .sheet #cl').count(): await tap(pg, pg.locator('#layer .sheet #cl'))
-            return 'ref'
-        if x < .25 and await pg.locator('.rrow').count():
-            await tap(pg, pg.locator('.rrow').nth(rnd.randrange(10))); await asyncio.sleep(.3)
-            if await pg.locator('#cl').count(): await tap(pg, pg.locator('#cl'))
-            return 'card-info'
+            return 'cards'
+        if x < .25 and await pg.locator('.seat').count():
+            await tap(pg, pg.locator('.seat').nth(rnd.randrange(await pg.locator('.seat').count()))); await asyncio.sleep(.3)
+            if await pg.locator('#layer .sheet #cl').count(): await tap(pg, pg.locator('#layer .sheet #cl'))
+            return 'seat-history'
         if x < .35 and await pg.locator('#menu').count():
             await tap(pg, pg.locator('#menu')); await asyncio.sleep(.3)
             if await pg.locator('#cl').count(): await tap(pg, pg.locator('#cl'))
@@ -92,16 +94,17 @@ async def human_step(pg, who):
     opened = False
     for _ in range(3):  # a person taps again if the first tap didn't register
         await tap(pg, pg.locator('.hand .card:not(.locked)').nth(min(i, max(0, await pg.locator('.hand .card:not(.locked)').count() - 1))))
-        try: await pg.wait_for_selector('#layer .sheet', timeout=1500); opened = True; break
+        try: await pg.wait_for_selector('.hand .card.sel', timeout=1500); opened = True; break
         except Exception:
             v2 = await view(pg)
             if not (v2 and v2['mine'] and v2['stage'] == 'play'): return 'turn-moved-on'
     if not opened:
         hit = await pg.evaluate(f"() => {{ const e = document.elementFromPoint({box['x'] + box['width'] / 2}, {box['y'] + box['height'] / 2}); return e ? (e.className || e.tagName) : 'none' }}")
-        raise Stuck(f'DEAD_TAP: {who} tapped a card on their turn and nothing opened (element under finger: {hit})')
+        raise Stuck(f'DEAD_TAP: {who} tapped a card on their turn and it did not lift (element under finger: {hit})')
+    TGT = '.seat[data-t], #meSeat[data-t] .mehead'
     for _ in range(3):
-        if await pg.locator('[data-t]').count() and not await pg.locator('[data-t].on').count():
-            ts = pg.locator('[data-t]'); await tap(pg, ts.nth(rnd.randrange(await ts.count())))
+        if await pg.locator(TGT).count() and not await pg.locator('.tgt').count():
+            ts = pg.locator(TGT); await tap(pg, ts.nth(rnd.randrange(await ts.count())))
         if await pg.locator('[data-g]').count() and not await pg.locator('[data-g].on').count():
             gs = pg.locator('[data-g]'); await tap(pg, gs.nth(rnd.randrange(await gs.count())))
     if rnd.random() < .1: await tap(pg, pg.locator('#cx')); return 'changed-mind'
@@ -115,6 +118,7 @@ async def main():
             errs, pages = [], []
             for i in range(2):
                 ctx = await b.new_context(viewport={'width': rnd.choice([360, 390, 412]), 'height': rnd.choice([740, 800, 844])}, is_mobile=True, has_touch=True)
+                await ctx.add_init_script(f"localStorage.setItem('ll_mode', JSON.stringify('{rnd.choice(['new', 'pro'])}'))")
                 pg = await ctx.new_page(); pg.on('pageerror', lambda e, i=i: errs.append(f'p{i}: {e}'))
                 pg.on('dialog', lambda d: asyncio.ensure_future(d.accept())); pages.append(pg)
             host, friend = pages

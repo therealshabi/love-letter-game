@@ -4,7 +4,7 @@ Needs the local server running (see multiplayer.py).   python3 tests/browser/lay
 """
 import asyncio
 from playwright.async_api import async_playwright
-BASE = 'http://127.0.0.1:8081/?mq=ws://127.0.0.1:8888'
+BASE = 'http://127.0.0.1:8081/?mq=ws://127.0.0.1:8888&cpu=fast'
 CHECK = """() => { const W = innerWidth, bad = [];
  for (const e of document.querySelectorAll('body *')) { const r = e.getBoundingClientRect(); if (!r.width || e.classList.contains('toast')) continue;
    if (r.right > W + 1 || r.left < -1) bad.push((e.id || e.className || e.tagName).toString().slice(0, 30)); }
