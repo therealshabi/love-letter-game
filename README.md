@@ -67,6 +67,7 @@ python3 tests/browser/multiplayer.py 5     # full 5-phone game: sync, privacy, r
 python3 tests/browser/layout.py            # nothing overflows at 280–430px wide
 python3 tests/browser/stress.py 4          # plays only by tapping/scrolling; fails on HANG, DEAD_TAP, BLOCKED, NO_SCROLL, STALL, JS_ERROR
 python3 tests/browser/guidance.py          # clarity for new and experienced players (G1–G12, see the file header)
+python3 tests/browser/tutorial.py          # a first-timer who only taps what glows must finish "Learn to play"
 ```
 
 Add `&cpu=fast` to a test URL to make CPU players move instantly (the tests do this); real games keep the 3–4 second pause.

@@ -135,7 +135,11 @@ const Engine = (() => {
 
   function startRound(s) {
     s.round++; s.phase = 'play'; s.roundResult = null; s.last = null; s.history = [];
-    s.deck = shuffle(fullDeck()); s.aside = s.deck.pop(); s.faceUp = [];
+    if (s.rig) { // scripted deal (tutorial): pops = [aside, one card per player in seat order, then draws in order]
+      const rest = fullDeck(); for (const c of s.rig.pops) rest.splice(rest.indexOf(c), 1);
+      s.deck = shuffle(rest).concat([...s.rig.pops].reverse());
+    } else s.deck = shuffle(fullDeck());
+    s.aside = s.deck.pop(); s.faceUp = [];
     if (s.players.length === 2) s.faceUp = [s.deck.pop(), s.deck.pop(), s.deck.pop()];
     s.hands = {}; s.discards = {}; s.out = {}; s.prot = {};
     for (const p of s.players) { s.hands[p.id] = [s.deck.pop()]; s.discards[p.id] = []; s.out[p.id] = !!s.left[p.id]; }
@@ -143,6 +147,7 @@ const Engine = (() => {
     const lw = s.lastWinners.filter((id) => !s.out[id] && s.players.find((p) => p.id === id));
     if (lw.length) first = lw[Math.floor(Math.random() * lw.length)];
     else { const a = alive(s); first = a[Math.floor(Math.random() * a.length)]; }
+    if (s.rig) { first = s.players[s.rig.first].id; delete s.rig; }
     log(s, `— Round ${s.round} begins. ${nm(s, first)} goes first. —`);
     beginTurn(s, first);
   }
@@ -349,7 +354,7 @@ const Engine = (() => {
   function viewFor(s, pid) {
     const v = clone(s);
     const showAll = s.phase === 'roundEnd' || s.phase === 'gameOver';
-    v.deckCount = s.deck.length; delete v.deck;
+    v.deckCount = s.deck.length; delete v.deck; delete v.rig; delete v.script;
     if (!showAll) v.aside = s.aside === null ? null : -1;
     for (const id in v.hands) if (id !== pid && !showAll) v.hands[id] = v.hands[id].map(() => -1);
     v.reveals = s.reveals.filter((r) => r.to.includes(pid));
