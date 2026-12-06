@@ -63,7 +63,12 @@ pip install playwright && playwright install chromium
 npm run serve:test                         # in one terminal
 python3 tests/browser/multiplayer.py 5     # full 5-phone game: sync, privacy, reload recovery
 python3 tests/browser/layout.py            # nothing overflows at 280–430px wide
+python3 tests/browser/stress.py 4          # plays only by tapping/scrolling; fails on HANG, DEAD_TAP, BLOCKED, NO_SCROLL, STALL, JS_ERROR
+python3 tests/browser/guidance.py          # new-player clarity: banner, your turn fits on screen, every pop-up has a way forward, moves explained
 ```
+
+Run all of these before every deploy. `stress.py` and `guidance.py` exist because of real problems players hit:
+a CSS rule that stopped finger scrolling and left people stuck at the bottom of the page, and new players not knowing what to do next.
 
 Open `http://127.0.0.1:8081/?mq=ws://127.0.0.1:8888` to play against the local broker.
 The `mq` parameter (comma-separated for several) overrides the relay list.

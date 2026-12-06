@@ -9,7 +9,9 @@
 <style>
 :root{--velvet:#3a0d16;--velvet2:#5c1424;--gold:#d9b25f;--gold2:#f3dc9c;--ink:#2b1a12;--parch:#f6ead0;--parch2:#e8d3a6;--muted:#b89a8a;--ok:#7fd39a;--bad:#ff8f8f}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
-html,body{overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* clip (not hidden): stops sideways overflow without turning <body> into a scroll box, which breaks touch scrolling */
+body{overflow-x:clip}
 img,svg{max-width:100%}
 html{background:#1f070c}html,body{margin:0;min-height:100%}
 body{font-family:'Cormorant Garamond',Georgia,serif;color:#f7ebe0;font-size:17px;
@@ -152,6 +154,15 @@ input::placeholder{color:#c9a9a0}
 .under{margin-top:10px;padding:10px;border-radius:12px;background:rgba(0,0,0,.25);border:1px dashed rgba(217,178,95,.4);text-align:center}
 .urow{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px;font-size:15px}
 .urow>div{display:flex;flex-direction:column;align-items:center;gap:2px}.urow small{color:var(--muted);font-size:12px}.urow .mini{margin-bottom:2px}
+.turnbar span{display:block;font:600 14px 'Cormorant Garamond';margin-top:3px;opacity:.95}
+.helpbtn{margin-top:8px;padding:7px 12px;font-size:12.5px;background:rgba(43,26,18,.12);color:var(--ink);box-shadow:inset 0 0 0 1.5px rgba(43,26,18,.45)}
+.refbar{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;padding:12px 14px;border-radius:14px;background:linear-gradient(160deg,var(--parch),var(--parch2));color:var(--ink);box-shadow:inset 0 0 0 2px #b08a45;font-size:15px}
+.refbar b{font-family:Cinzel;font-size:14px;color:#5a1020}.refbar span{margin-left:auto;font-size:13px;color:#7a5a4a;text-align:right}
+.sheet .ref{margin-top:0}
+.cmp{background:rgba(0,0,0,.25);border:1px solid rgba(217,178,95,.35);border-radius:14px;padding:10px;margin:10px 0}
+.cmph{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px}.cmph .card{width:64px;flex:none}.cmp button{width:100%}
+.opp{min-height:0!important;padding:7px 8px!important}
+@media (max-height:780px){.hand .card{width:min(35vw,165px)}.spot{min-height:0;padding:6px 10px}.spot .card{width:46px}.turnbar{padding:7px 10px}.helpbtn{margin-top:5px;padding:5px 10px}}
 .conn{position:fixed;bottom:calc(8px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font:12px Cinzel;background:#7a1b1b;color:#fff;padding:6px 12px;border-radius:10px;z-index:60}
 </style>
 </head>
@@ -390,7 +401,11 @@ function secureOK() {
 function keepParams(extra) { const p = new URLSearchParams(); for (const k of ['mq']) if (qs.get(k)) p.set(k, qs.get(k)); for (const k in extra) p.set(k, extra[k]); return p.toString(); }
 
 /* ---------------- state in ---------------- */
+let lastSig = '';
 function receive(v, on) {
+  const sig = JSON.stringify([v, on || {}]);
+  if (sig === lastSig && net.view) { showReveals(); return; }
+  lastSig = sig;
   const prev = net.view; net.view = v; net.on = on || {};
   // new log lines → toast the newest one (not on first load)
   if (prev && v.phase === 'play' && v.turn === myId && (prev.turn !== myId || prev.round !== v.round)) { navigator.vibrate?.(120); }
@@ -535,29 +550,31 @@ function renderGame(v) {
   }).join('');
   let bar = '';
   if (v.phase === 'play') {
-    if (!me) bar = `<div class="turnbar">Watching</div>`;
-    else if (v.out[myId]) bar = `<div class="turnbar off">You're out this round — ${esc(nameOf(v.turn))} is playing</div>`;
-    else if (myTurn && v.stage === 'chancellor') bar = `<div class="turnbar mine">Chancellor: choose which card to keep</div>`;
-    else if (myTurn) bar = `<div class="turnbar mine">Your turn! <span>${forced ? 'You must play the Countess (rule: it can\'t stay with a King or Prince).' : 'Tap one card to play. You keep the other.'}</span></div>`;
-    else bar = `<div class="turnbar">${esc(nameOf(v.turn))}${turnP?.bot ? ' (CPU) is choosing a card…' : "'s turn — wait for them"}</div>`;
+    if (!me) bar = `<div class="turnbar" data-guide="banner">Watching<span>This game started before you joined.</span></div>`;
+    else if (v.out[myId]) bar = `<div class="turnbar off" data-guide="banner">You're out this round<span>Nothing to do — watch the others. You're back in next round.</span></div>`;
+    else if (myTurn && v.stage === 'chancellor') bar = `<div class="turnbar mine" data-guide="banner">Your turn: Chancellor<span>Pick the one card you want to keep.</span></div>`;
+    else if (myTurn) bar = `<div class="turnbar mine" data-guide="banner">Your turn!<span>${forced ? 'You must play the Countess — it can\'t stay in your hand with a King or Prince.' : 'Tap the card you want to play. You keep the other one.'}</span>${forced ? '' : '<button class="helpbtn" id="help">Not sure? Compare my 2 cards</button>'}</div>`;
+    else bar = `<div class="turnbar" data-guide="banner">${esc(nameOf(v.turn))}${turnP?.bot ? ' (CPU)' : ''} is playing<span>Nothing to do right now — your turn is coming.</span></div>`;
   }
   $app.innerHTML = `
   <div class="top"><div class="tinfo"><b>Round ${v.round} · first to ${goal}♥ wins</b><span>Table ${esc(net.code)} · ${v.deckCount} card${v.deckCount === 1 ? '' : 's'} left in deck</span></div>
     <button class="ghost iconbtn" id="jref" aria-label="Reference card">📜</button><button class="ghost iconbtn" id="menu" aria-label="Menu">☰</button></div>
-  <div class="lbl">Other players <span class="muted">· in turn order →</span></div>
-  <div class="opps">${oppHTML}</div>
-  ${v.faceUp.length ? `<div class="row" style="margin-top:8px;gap:6px;justify-content:center"><span class="muted" style="font-size:13px">Removed face up this round:</span>${v.faceUp.map(miniHTML).join('')}</div>` : ''}
-  ${lastMoveHTML(v)}
   ${bar}
   <div class="me ${myTurn ? 'turn' : ''}">
     <div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="cinzel" style="font-size:14px">Your hand${v.prot[myId] ? ' <span class="badge sh">🛡 safe</span>' : ''}</span>
       <span class="hearts" style="margin:0">${me ? hearts(me.tokens, goal) : ''}</span></div>
-    <div class="hand">${v.out[myId] ? '<div class="muted" style="padding:30px 0">Out for this round</div>' : hand.map((c, i) => `<div class="slot">${cardHTML(c, { cls: (ui.sel === i ? 'sel ' : '') + (forced && c !== 8 ? 'locked' : ''), attr: `data-i="${i}"` })}${myTurn && v.stage === 'play' ? `<div class="hint ${forced && c !== 8 ? 'no' : ''}">${forced && c !== 8 ? 'must keep' : 'Play ▲'}</div>` : ''}</div>`).join('')}</div>
+    <div class="hand">${v.out[myId] ? '<div class="muted" style="padding:30px 0">Out for this round</div>' : hand.map((c, i) => `<div class="slot">${cardHTML(c, { cls: (ui.sel === i ? 'sel ' : '') + (forced && c !== 8 ? 'locked' : ''), attr: `data-i="${i}"` })}${myTurn && v.stage === 'play' ? `<div class="hint ${forced && c !== 8 ? 'no' : ''}">${forced && c !== 8 ? 'must keep' : 'Tap to play'}</div>` : ''}</div>`).join('')}</div>
     ${(v.discards[myId] || []).length ? `<div class="row" style="margin-top:10px;gap:6px"><span class="muted" style="font-size:13px">You played</span><div class="minis">${v.discards[myId].map(miniHTML).join('')}</div></div>` : ''}
   </div>
-  ${refCardHTML(v)}`;
+  ${lastMoveHTML(v)}
+  <div class="lbl">Other players <span class="muted">· in turn order →</span></div>
+  <div class="opps">${oppHTML}</div>
+  ${v.faceUp.length ? `<div class="row" style="margin-top:8px;gap:6px;justify-content:center"><span class="muted" style="font-size:13px">Removed face up this round:</span>${v.faceUp.map(miniHTML).join('')}</div>` : ''}
+  <button class="refbar" id="refbar" data-guide="reference">📜 <b>Reference card</b><span>What does each card do? Tap to see.</span></button>`;
   $app.querySelector('#menu').onclick = showMenu;
-  $app.querySelector('#jref').onclick = () => document.getElementById('ref').scrollIntoView({ behavior: 'smooth' });
+  $app.querySelector('#jref').onclick = () => showRefSheet();
+  $app.querySelector('#refbar').onclick = () => showRefSheet();
+  $app.querySelector('#help')?.addEventListener('click', () => showCompare(v));
   $app.querySelector('.spot').onclick = showHistory;
   $app.querySelectorAll('.rrow').forEach((b) => (b.onclick = () => showCard(+b.dataset.c)));
   $app.querySelectorAll('.opp').forEach((el) => (el.onclick = () => showPlayer(el.dataset.p)));
@@ -568,6 +585,24 @@ function renderGame(v) {
   }));
   if ((ui.sheet === 'chanc' && !(myTurn && v.stage === 'chancellor')) || (ui.sheet === 'play' && !(myTurn && v.stage === 'play'))) closeSheet();
   if (myTurn && v.stage === 'chancellor' && ui.sheet !== 'chanc') chancSheet(v);
+}
+function showRefSheet() {
+  const s = sheet(refCardHTML(net.view) + `<div class="btnrow"><button id="cl">Close</button></div>`);
+  ui.sheet = 'info';
+  s.querySelectorAll('.rrow').forEach((b) => (b.onclick = () => showCard(+b.dataset.c)));
+  s.querySelector('#cl').onclick = () => { closeSheet(); render(); };
+}
+function showCompare(v) {
+  const hand = v.hands[myId];
+  const opt = (i) => { const c = hand[i], k = hand[1 - i];
+    return `<div class="cmp"><div class="cmph">${cardHTML(c, { cls: 'small' })}<div><b class="cinzel">Play ${C[c].name} (${c})</b><div>${POWER[c]}.</div>
+      <div class="muted">You'd keep: <b>${C[k].name} (${k})</b></div></div></div><button data-play="${i}">Play ${C[c].name}</button></div>`; };
+  const s = sheet(`<h2>Which card should I play?</h2>${opt(0)}${opt(1)}
+    <div class="what">💡 When the deck runs out, the <b>highest card wins</b> the round. So usually play your lower card and keep the higher one — unless the lower card's power is useful right now.${hand.includes(9) ? ' <b>Never play the Princess</b> — you would be out.' : ''}</div>
+    <div class="btnrow"><button class="ghost" id="cl">Back</button></div>`);
+  ui.sheet = 'info';
+  s.querySelector('#cl').onclick = () => { closeSheet(); render(); };
+  s.querySelectorAll('[data-play]').forEach((b) => (b.onclick = () => { const i = +b.dataset.play; closeSheet(); ui.sel = i; ui.target = null; ui.guess = null; renderGame(v); playSheet(v, hand[i]); }));
 }
 function showHistory() {
   const v = net.view;
