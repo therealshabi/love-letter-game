@@ -750,7 +750,7 @@ function renderGame(v) {
   const meAim = aim && aim.includes(myId);
   $app.innerHTML = `
   <div class="top"><div class="tinfo"><b>Round ${v.round} · first to ${goal}♥</b><span>${v.deckCount} card${v.deckCount === 1 ? '' : 's'} left in the deck · table ${esc(net.code)}</span></div>
-    <button class="ghost cardsbtn" id="cards" data-guide="reference">📖 Cards</button><button class="ghost iconbtn" id="menu" aria-label="Menu">☰</button></div>
+    <button class="ghost cardsbtn" id="cards" data-guide="reference">📖 Cards</button><button class="ghost iconbtn" id="snd" aria-label="${LS.get('ll_voice', true) ? 'Turn voice off' : 'Turn voice on'}">${LS.get('ll_voice', true) ? '🔊' : '🔇'}</button><button class="ghost iconbtn" id="menu" aria-label="Menu">☰</button></div>
   <div class="seats">${seatOrder(v).map((p) => seatHTML(v, p, known, aim)).join('')}</div>
   ${v.faceUp.length ? `<div class="faceup">Removed face up this round: ${v.faceUp.map((c) => faceHTML(c)).join('')}</div>` : ''}
   ${centerHTML(v)}
@@ -764,6 +764,7 @@ function renderGame(v) {
   </div>
   ${actionHTML(v, hand)}`;
   $app.querySelector('#menu').onclick = showMenu;
+  $app.querySelector('#snd').onclick = (e) => { const on = !LS.get('ll_voice', true); LS.set('ll_voice', on); if (!on && 'speechSynthesis' in window) speechSynthesis.cancel(); e.currentTarget.textContent = on ? '🔊' : '🔇'; e.currentTarget.setAttribute('aria-label', on ? 'Turn voice off' : 'Turn voice on'); toast(on ? 'Voice on' : 'Voice off', 1200); if (on) say('Voice on.'); };
   $app.querySelector('#cards').onclick = () => showRefSheet();
   $app.querySelector('#help')?.addEventListener('click', () => showCompare(v));
   const tut = tutStep(v);
