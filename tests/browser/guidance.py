@@ -48,7 +48,7 @@ async def top_checks(pg, where, mode):
         cardsVisible: cards.length > 0 && cards.every(vis), center: document.querySelector('#cplay')?.innerText || '', centerVisible: vis(document.querySelector('#cplay')),
         centerColor: cav ? cav.style.getPropertyValue('--pc') : null, last: v.last, names: Object.fromEntries(v.players.map(p => [p.id, p.name])), me,
         seats, discards: Object.fromEntries(Object.entries(v.discards).map(([k, d]) => [k, d.length])), cardsBtn: vis(document.querySelector('[data-guide=reference]')),
-        notes: [...document.querySelectorAll('[data-guide=note]')].map(n => n.innerText), hand: v.hands[me] } }""")
+        feedRows: document.querySelectorAll('#cplay .prow').length, histLen: (v.history || []).length, notes: [...document.querySelectorAll('[data-guide=note]')].map(n => n.innerText), hand: v.hands[me] } }""")
     if r['phase'] != 'play': return r
     if not r['sel']:
         if not r['bannerText'] or not r['bannerVisible']: fail('G1 BANNER', f'{where}: banner missing or not visible without scrolling ({r["bannerText"][:40]!r})')
@@ -57,10 +57,11 @@ async def top_checks(pg, where, mode):
     if not r['cardsBtn']: fail('G5 REFERENCE', f'{where}: 📖 Cards button not visible')
     L = r['last']
     if L:
-        actor = 'You' if L['by'] == r['me'] else r['names'].get(L['by'], '#')
+        actor = 'You' if L['by'] == r['me'] else r['names'].get(L['by'], '#').split(' ')[0]
         if actor not in r['center'] or not r['centerVisible']: fail('G4 EXPLAINED', f'{where}: centre does not name {actor!r}: {r["center"][:60]!r}')
         seat_pc = next((s['pc'] for s in r['seats'] if s['id'] == L['by']), None)
         if seat_pc and r['centerColor'] and seat_pc.strip() != r['centerColor'].strip(): fail('G11 WHO', f'{where}: centre colour {r["centerColor"]} differs from seat colour {seat_pc}')
+    if r['feedRows'] != r['histLen']: fail('G12 FEED', f'{where}: table feed shows {r["feedRows"]} plays, round has {r["histLen"]}')
     pcs = [s['pc'] for s in r['seats']]
     if len(set(pcs)) != len(pcs): fail('G11 WHO', f'{where}: two seats share a colour {pcs}')
     for s in r['seats']:

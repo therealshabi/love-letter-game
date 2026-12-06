@@ -163,7 +163,7 @@ input::placeholder{color:#c9a9a0}
 .cmp{background:rgba(0,0,0,.25);border:1px solid rgba(217,178,95,.35);border-radius:14px;padding:10px;margin:10px 0}
 .cmph{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px}.cmph .card{width:64px;flex:none}.cmp button{width:100%}
 .opp{min-height:0!important;padding:7px 8px!important}
-@media (max-height:780px){.seat{padding:5px 6px}.sstat{margin:2px 0 0}.center-play{margin:7px 0 6px;padding:6px 8px}.center-play .card{width:42px}.mehead{margin-bottom:3px}.hint{font-size:12px}.hand .card{width:min(35vw,165px)}.spot{min-height:0;padding:6px 10px}.spot .card{width:46px}.turnbar{padding:7px 10px}.helpbtn{margin-top:5px;padding:5px 10px}}
+@media (max-height:780px){.seat{padding:5px 6px}.sstat{margin:2px 0 0}.center-play{margin:7px 0 6px;padding:6px 8px}#cplay .flist{max-height:66px;padding-bottom:6px}#cplay .fhead{margin-bottom:3px}#cplay .prow{padding:3px 6px}#cplay .prow .pc{width:26px;height:36px}#cplay .pnote{display:none}.center-play .card{width:42px}.mehead{margin-bottom:3px}.hint{font-size:12px}.hand .card{width:min(35vw,165px)}.spot{min-height:0;padding:6px 10px}.spot .card{width:46px}.turnbar{padding:7px 10px}.helpbtn{margin-top:5px;padding:5px 10px}}
 .av{display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px;border-radius:50%;background:var(--pc);color:#1d0b10;font:800 13px Cinzel;box-shadow:0 0 0 2px rgba(0,0,0,.35);vertical-align:middle;margin-right:4px}
 .sheet h2 .av{width:28px;height:28px;font-size:15px}
 .cardsbtn{flex:none;padding:8px 12px!important;font-size:13px!important;height:42px}
@@ -187,6 +187,13 @@ input::placeholder{color:#c9a9a0}
 .faceup{display:flex;gap:4px;align-items:center;justify-content:center;font-size:12px;color:var(--muted);margin-top:6px}
 .center-play{display:flex;gap:10px;align-items:center;margin:10px 0 8px;background:rgba(0,0,0,.32);border:1px solid rgba(217,178,95,.3);border-radius:14px;padding:8px 10px;min-height:56px;cursor:pointer}
 .center-play .card{width:52px;flex:none}.center-play.empty{justify-content:center;text-align:center}
+.center-play.feed{display:block;padding:6px 8px 4px;cursor:default}.fhead{font:700 11px Cinzel;color:var(--gold2);letter-spacing:.04em;margin:0 2px 4px}.fhead span{font:500 11px 'Cormorant Garamond';color:var(--muted);letter-spacing:0;margin-left:4px}
+.flist{max-height:150px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:4px;mask-image:linear-gradient(#000 82%,transparent);-webkit-mask-image:linear-gradient(#000 82%,transparent);padding-bottom:10px}
+.prow{display:flex;gap:9px;align-items:center;padding:5px 7px;border-radius:10px;border-left:3px solid var(--pc);background:rgba(255,255,255,.035)}.prow.latest{background:rgba(255,255,255,.09)}
+.prow .pc{width:30px;height:42px;flex:none;font-size:13px}.prow .pc svg{width:22px;height:22px}
+.ptext{min-width:0;flex:1;font-size:14px;line-height:1.25}.ptext .cline b{white-space:nowrap}.arr{opacity:.6;margin:0 2px}.pwhat{margin-top:2px}.pwhat .oc{margin-left:2px}
+.pnote{margin-top:3px;font-size:12.5px;font-style:italic;color:var(--muted)}
+.hist .prow{margin-bottom:5px}.hist .prow div{padding:0;border:0}
 .ctext{font-size:14.5px;line-height:1.3;min-width:0}.cline{display:flex;flex-wrap:wrap;align-items:center;gap:3px}.cline .av{width:20px;height:20px;font-size:11px;margin:0}
 .cn{font-family:Cinzel;font-weight:700;color:var(--gold2)}.oc{font-size:12.5px;padding:1px 6px;border-radius:6px;background:rgba(255,255,255,.1)}.oc.bad{background:#7a1b1b}
 .cdetail{font-size:13px;color:#e7c9b6;margin-top:3px}
@@ -609,14 +616,20 @@ function shortOutcome(L) {
   if (L.card === 4) return '<span class="oc">safe</span>';
   return '';
 }
+const who1 = (v, id) => id === myId ? 'You' : esc(nameOf(id).split(' ')[0]);
+/* one play, same look everywhere: the table feed, a player's sheet, and History */
+function playRow(v, h, { latest = false, id = '' } = {}) {
+  const g = h.guess != null && h.card === 1 ? ` · guessed <b>${C[h.guess].name}</b>` : '';
+  const note = latest && isNew() && (counts('ll_seenplay')[h.card] || 0) < 3 ? `<div class="pnote" data-guide="note">${C[h.card].name}: ${POWER[h.card]}.</div>` : '';
+  return `<div class="prow ${latest ? 'latest' : ''}" style="--pc:${pcolor(v, h.by)}">${faceHTML(h.card, id)}
+    <div class="ptext"><div class="cline">${avatar(v, h.by)}<b>${who1(v, h.by)}</b>${h.target ? `<span class="arr">→</span>${avatar(v, h.target)}<b>${who1(v, h.target)}</b>` : ''}</div>
+    <div class="pwhat"><span class="cn">${C[h.card].name}</span>${g} ${shortOutcome(h)}</div>${note}</div></div>`;
+}
 function centerHTML(v) {
-  const L = v.last;
-  if (!L) return `<div class="center-play empty" id="cplay"><div class="ctext">${v.phase === 'play' ? `Round ${v.round} — ${avatar(v, v.turn)} <b>${who(v, v.turn)}</b> ${v.turn === myId ? 'go' : 'goes'} first.` : ''}</div></div>`;
-  const line = `${avatar(v, L.by)}<b>${who(v, L.by)}</b> <span class="cn">${C[L.card].name}</span>${L.target ? ` → ${avatar(v, L.target)}<b>${who(v, L.target)}</b>` : ''}${L.guess != null && L.card === 1 ? ` <span class="cn">“${C[L.guess].name}?”</span>` : ''} ${shortOutcome(L)}`;
-  const seenPlays = counts('ll_seenplay');
-  const note = isNew() && (seenPlays[L.card] || 0) < 3 ? `<div class="note" data-guide="note"><b>${C[L.card].name}:</b> ${POWER[L.card]}.</div>` : '';
-  const detail = '';
-  return `<div class="center-play" id="cplay" data-guide="lastmove">${cardHTML(L.card, { cls: 'small', attr: 'id="ccard"' })}<div class="ctext"><div class="cline">${line}</div>${detail}${note}</div></div>`;
+  const hist = v.history || [];
+  if (!hist.length) return `<div class="center-play empty" id="cplay"><div class="ctext">${v.phase === 'play' ? `Round ${v.round} — ${avatar(v, v.turn)} <b>${who(v, v.turn)}</b> ${v.turn === myId ? 'go' : 'goes'} first.` : ''}</div></div>`;
+  const rows = [...hist].reverse().map((h, i) => playRow(v, h, { latest: i === 0, id: i === 0 ? 'id="ccard"' : '' })).join('');
+  return `<div class="center-play feed" id="cplay" data-guide="lastmove"><div class="fhead">Plays this round <span>newest first${hist.length > 1 ? ' · scroll for earlier' : ''}</span></div><div class="flist">${rows}</div></div>`;
 }
 function bannerHTML(v, myTurn, forced) {
   const turnP = v.players.find((p) => p.id === v.turn), me = v.players.find((p) => p.id === myId);
@@ -681,7 +694,7 @@ function renderGame(v) {
   ${centerHTML(v)}
   ${bannerHTML(v, myTurn, forced)}
   <div class="me ${myTurn ? 'turn' : ''} ${meAim ? 'can' : ''} ${ui.target === myId ? 'tgt' : ''}" id="meSeat" style="--pc:${pcolor(v, myId)}" ${meAim ? `data-t="${esc(myId)}"` : ''}>
-    <div class="row mehead">${me ? avatar(v, myId) : ''}<span class="cinzel">You${v.prot[myId] ? ' <span class="badge sh">🛡 safe</span>' : ''}</span>${meAim ? '<span class="aimhint">tap here to pick yourself</span>' : ''}<span class="hearts" style="margin-left:auto">${me ? hearts(me.tokens, goal) : ''}</span></div>
+    <div class="row mehead">${me ? avatar(v, myId) : ''}<span class="cinzel">You${v.prot[myId] ? ' <span class="badge sh">🛡 safe</span>' : ''}</span>${meAim ? '<span class="aimhint">tap here to pick yourself</span>' : ''}${me ? `<span class="tok ${me.tokens ? 'has' : ''}" style="margin-left:auto" title="Tokens of affection: ${me.tokens} of ${goal} needed to win">♥ ${me.tokens}<small>/${goal}</small></span>` : ''}</div>
     <div class="hand">${v.out[myId] ? '<div class="muted" style="padding:24px 0">Out for this round</div>' : hand.map((c, i) => `<div class="slot">${cardHTML(c, { cls: (ui.sel === i ? 'sel ' : '') + (forced && c !== 8 ? 'locked ' : '') + (!isNew() && ui.sel !== i ? 'notext' : ''), attr: `data-i="${i}"` })}${myTurn && v.stage === 'play' ? `<div class="hint ${forced && c !== 8 ? 'no' : ''}">${forced && c !== 8 ? 'must keep' : ui.sel === i ? 'tap again to cancel' : 'tap to play'}</div>` : ''}</div>`).join('')}</div>
     ${notes}
     ${(v.discards[myId] || []).length ? `<div class="played mine"><span class="muted">You played</span>${v.discards[myId].map((c) => faceHTML(c)).join('')}</div>` : ''}
@@ -691,7 +704,6 @@ function renderGame(v) {
   $app.querySelector('#menu').onclick = showMenu;
   $app.querySelector('#cards').onclick = () => showRefSheet();
   $app.querySelector('#help')?.addEventListener('click', () => showCompare(v));
-  $app.querySelector('#cplay').onclick = showHistory;
   $app.querySelectorAll('.seat').forEach((el) => (el.onclick = () => {
     if (el.dataset.t) { ui.target = el.dataset.t; ui.guess = null; renderGame(v); return; }
     if (aim) return toast(v.prot[el.dataset.p] ? `${nameOf(el.dataset.p)} is protected by a Handmaid` : `You can't pick ${nameOf(el.dataset.p)} right now`);
@@ -748,7 +760,7 @@ function showPlayer(pid) {
   const s = sheet(`<h2>${avatar(v, pid)} ${esc(p.name)}</h2><p class="center muted">${p.tokens} ♥ · ${v.out[pid] ? 'out of the round' : v.prot[pid] ? 'protected by a Handmaid' : 'in the round'}</p>
     ${k && !v.out[pid] ? `<div class="what" data-guide="saw">👁 You saw their card earlier this round: <b>${C[k.card].name} (${k.card})</b>. They still have it unless they've played it.</div>` : ''}
     <div class="center cinzel" style="color:var(--gold2);margin-top:10px">This round</div>
-    <div class="hist">${hist.length ? hist.map((h) => `<div class="hrow">${faceHTML(h.card)}<span>${h.lines.map(esc).join(' ')}</span></div>`).join('') : '<div class="muted center">Nothing yet.</div>'}</div>
+    <div class="hist">${hist.length ? [...hist].reverse().map((h) => playRow(v, h)).join('') : '<div class="muted center">Nothing yet.</div>'}</div>
     ${v.host === myId && pid !== myId && !v.left[pid] ? `<button class="ghost" id="kick" style="width:100%;margin-top:8px">Remove ${esc(p.name)} from the game</button>` : ''}<div class="btnrow"><button id="cl">Close</button></div>`);
   ui.sheet = 'info';
   s.querySelector('#cl').onclick = () => { closeSheet(); render(); };
@@ -762,9 +774,9 @@ function showRefSheet() {
   s.querySelector('#cl').onclick = () => { closeSheet(); render(); };
 }
 function showHistory() {
-  const v = net.view;
-  const s = sheet(`<h2>What happened</h2><div class="hist">${v.log.slice(-40).map((l) => `<div>${esc(l.text)}</div>`).join('')}</div><div class="btnrow"><button id="cl">Close</button></div>`);
-  ui.sheet = 'info'; const h = s.querySelector('.hist'); h.scrollTop = h.scrollHeight;
+  const v = net.view, hist = v.history || [];
+  const s = sheet(`<h2>Round ${v.round} so far</h2><p class="center muted" style="margin-top:0">Every play this round, newest first</p><div class="hist">${hist.length ? [...hist].reverse().map((h, i) => playRow(v, h, { latest: i === 0 })).join('') : '<div class="muted center">Nothing played yet.</div>'}</div><div class="btnrow"><button id="cl">Close</button></div>`);
+  ui.sheet = 'info';
   s.querySelector('#cl').onclick = () => { closeSheet(); render(); };
 }
 function showCard(k) {
