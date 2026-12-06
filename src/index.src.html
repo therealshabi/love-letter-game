@@ -87,7 +87,7 @@ input::placeholder{color:#c9a9a0}
 @container (max-width:125px){.card .txt,.card .cnt{display:none}.card .nmb{top:64%;font-size:clamp(7px,14cqw,14px);letter-spacing:0}}
 .card .txt{position:absolute;left:9%;right:9%;top:70%;bottom:5%;font-size:clamp(8px,6.6cqw,13px);line-height:1.15;text-align:center;font-weight:500;overflow:hidden}
 .card.small .txt{display:none}
-.card.small .nmb{top:64%;font-size:12px}
+.card.small .nmb{top:64%;font-size:clamp(6px,12.5cqw,12px);letter-spacing:0}
 .card.small .val{font-size:15px}
 .card.back{background:radial-gradient(circle at 50% 45%,#9c2238,#4a0f1a 75%);box-shadow:0 8px 20px rgba(0,0,0,.5),inset 0 0 0 2px var(--gold),inset 0 0 0 6px #4a0f1a,inset 0 0 0 7px rgba(217,178,95,.6)}
 .card.back svg{position:absolute;inset:28% 22%;width:56%;height:44%}
@@ -191,7 +191,8 @@ input::placeholder{color:#c9a9a0}
 .center-play .card{width:52px;flex:none}.center-play.empty{justify-content:center;text-align:center}
 .center-play.feed{display:block;padding:6px 8px 4px;cursor:default}.fhead{font:700 11px Cinzel;color:var(--gold2);letter-spacing:.04em;margin:0 2px 4px}.fhead span{font:500 11px 'Cormorant Garamond';color:var(--muted);letter-spacing:0;margin-left:4px}
 .flist{max-height:150px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:4px;mask-image:linear-gradient(#000 82%,transparent);-webkit-mask-image:linear-gradient(#000 82%,transparent);padding-bottom:10px}
-.prow{display:flex;gap:9px;align-items:center;padding:5px 7px;border-radius:10px;border-left:3px solid var(--pc);background:rgba(255,255,255,.035)}.prow.latest{background:rgba(255,255,255,.09)}
+.prow{display:flex;gap:9px;align-items:center;padding:5px 7px;border-radius:10px;border-left:3px solid var(--pc);background:rgba(255,255,255,.035)}.prow.fresh{background:rgba(255,255,255,.07)}.prow.latest{background:rgba(255,255,255,.11)}
+.fdiv{display:flex;align-items:center;gap:6px;margin:2px 0;font:600 11.5px 'Cormorant Garamond';color:var(--gold2)}.fdiv::before,.fdiv::after{content:"";flex:1;height:1px;background:rgba(217,178,95,.35)}
 .prow .pc{width:36px;height:50px;border-radius:5px}.prow .pc b{font-size:10px}
 .ptext{min-width:0;flex:1;font-size:14px;line-height:1.25}.ptext .cline b{white-space:nowrap}.arr{opacity:.6;margin:0 2px}.pwhat{margin-top:2px}.pwhat .oc{margin-left:2px}
 .pnote{margin-top:3px;font-size:12.5px;font-style:italic;color:var(--muted)}
@@ -239,7 +240,7 @@ const COLORS = { 0: ['#3c3f58', '#1c1e2e'], 1: ['#7a5230', '#3f2a17'], 2: ['#4a6
 const G = '#f3dc9c', G2 = '#c99a3f';
 const ART = {
   0: `<path d="M8 34c6-10 18-12 26-6 2 2 6 2 8 0 8-6 20-4 26 6-2 10-12 16-22 12-4-2-8-2-12 0-10 4-22-2-26-12z" fill="${G}"/><ellipse cx="26" cy="36" rx="7" ry="4" fill="#1c1e2e"/><ellipse cx="54" cy="36" rx="7" ry="4" fill="#1c1e2e"/><path d="M40 54v16M34 64h12" stroke="${G}" stroke-width="3"/>`,
-  1: `<path d="M40 6l5 12h-10z" fill="${G}"/><rect x="38.5" y="17" width="3" height="58" fill="${G2}"/><path d="M18 30h26v18c0 12-8 20-13 22-5-2-13-10-13-22z" fill="${G}" stroke="${G2}" stroke-width="2"/><path d="M31 36v26M22 45h18" stroke="#3f2a17" stroke-width="3"/>`,
+  1: `<g transform="translate(9 0)"><path d="M40 6l5 12h-10z" fill="${G}"/><rect x="38.5" y="17" width="3" height="58" fill="${G2}"/><path d="M18 30h26v18c0 12-8 20-13 22-5-2-13-10-13-22z" fill="${G}" stroke="${G2}" stroke-width="2"/><path d="M31 36v26M22 45h18" stroke="#3f2a17" stroke-width="3"/></g>`,
   2: `<path d="M6 40c10-16 22-22 34-22s24 6 34 22c-10 16-22 22-34 22S16 56 6 40z" fill="${G}"/><circle cx="40" cy="40" r="12" fill="#223548"/><circle cx="40" cy="40" r="5" fill="${G}"/><path d="M40 6v8M40 66v8M14 14l5 6M66 14l-5 6" stroke="${G}" stroke-width="3" stroke-linecap="round"/>`,
   3: `<path d="M14 66L62 12M66 66L18 12" stroke="${G}" stroke-width="5" stroke-linecap="round"/><path d="M10 58l12 12M70 58L58 70" stroke="${G2}" stroke-width="6" stroke-linecap="round"/><circle cx="40" cy="39" r="7" fill="${G2}" stroke="${G}" stroke-width="2"/>`,
   4: `<g fill="${G}"><circle cx="40" cy="26" r="11"/><circle cx="27" cy="38" r="11"/><circle cx="53" cy="38" r="11"/><circle cx="32" cy="52" r="11"/><circle cx="48" cy="52" r="11"/></g><circle cx="40" cy="41" r="8" fill="#6a2840"/><circle cx="40" cy="41" r="4" fill="${G}"/>`,
@@ -566,7 +567,7 @@ function renderLobby(v) {
   $app.querySelector('#leave')?.addEventListener('click', () => { send({ t: 'leave' }); setTimeout(goHome, 300); });
 }
 
-function hearts(n, goal) { let s = ''; for (let i = 0; i < Math.max(goal, n); i++) s += i < n ? '♥' : '<span class="e">♥</span>'; return s; }
+function hearts(n, goal) { return `<span class="tok ${n ? 'has' : ''}" title="Tokens of affection: ${n} of ${goal} needed to win">♥ ${n}<small>/${goal}</small></span>`; }
 function unseen(v) {
   const left = {}; for (const k in C) left[k] = C[k].count;
   for (const id in v.discards) for (const c of v.discards[id]) left[c]--;
@@ -621,18 +622,25 @@ function shortOutcome(L) {
 }
 const who1 = (v, id) => id === myId ? 'You' : esc(nameOf(id).split(' ')[0]);
 /* one play, same look everywhere: the table feed, a player's sheet, and History */
-function playRow(v, h, { latest = false, id = '' } = {}) {
+function playRow(v, h, { latest = false, fresh = false, id = '' } = {}) {
   const g = h.guess != null && h.card === 1 ? ` · guessed <b>${C[h.guess].name}</b>` : '';
   const note = latest && isNew() && (counts('ll_seenplay')[h.card] || 0) < 3 ? `<div class="pnote" data-guide="note">${C[h.card].name}: ${POWER[h.card]}.</div>` : '';
-  return `<div class="prow ${latest ? 'latest' : ''}" style="--pc:${pcolor(v, h.by)}">${faceHTML(h.card, id)}
+  return `<div class="prow ${latest ? 'latest' : ''} ${fresh ? 'fresh' : ''}" style="--pc:${pcolor(v, h.by)}">${faceHTML(h.card, id)}
     <div class="ptext"><div class="cline">${avatar(v, h.by)}<b>${who1(v, h.by)}</b>${h.target ? `<span class="arr">→</span>${avatar(v, h.target)}<b>${who1(v, h.target)}</b>` : ''}</div>
     <div class="pwhat"><span class="cn">${C[h.card].name}</span>${g} ${shortOutcome(h)}</div>${note}</div></div>`;
 }
 function centerHTML(v) {
   const hist = v.history || [];
   if (!hist.length) return `<div class="center-play empty" id="cplay"><div class="ctext">${v.phase === 'play' ? `Round ${v.round} — ${avatar(v, v.turn)} <b>${who(v, v.turn)}</b> ${v.turn === myId ? 'go' : 'goes'} first.` : ''}</div></div>`;
-  const rows = [...hist].reverse().map((h, i) => playRow(v, h, { latest: i === 0, id: i === 0 ? 'id="ccard"' : '' })).join('');
-  return `<div class="center-play feed" id="cplay" data-guide="lastmove"><div class="fhead">Plays this round <span>newest first${hist.length > 1 ? ' · scroll for earlier' : ''}</span></div><div class="flist">${rows}</div></div>`;
+  let mine = -1; hist.forEach((h, i) => { if (h.by === myId) mine = i; });
+  const since = mine < 0 ? 0 : hist.length - 1 - mine; // plays by others after my last play
+  const rows = [];
+  for (let i = hist.length - 1; i >= 0; i--) {
+    if (i === mine && since > 0) rows.push(`<div class="fdiv"><span>↑ ${since} play${since === 1 ? '' : 's'} since your turn</span></div>`);
+    rows.push(playRow(v, hist[i], { latest: i === hist.length - 1, fresh: mine >= 0 && i > mine, id: i === hist.length - 1 ? 'id="ccard"' : '' }));
+  }
+  const head = `newest first${hist.length > 2 ? ' · scroll for earlier' : ''}`;
+  return `<div class="center-play feed" id="cplay" data-guide="lastmove"><div class="fhead">Plays this round <span>${head}</span></div><div class="flist">${rows.join('')}</div></div>`;
 }
 function bannerHTML(v, myTurn, forced) {
   const turnP = v.players.find((p) => p.id === v.turn), me = v.players.find((p) => p.id === myId);
