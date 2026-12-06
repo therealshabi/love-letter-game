@@ -7,6 +7,17 @@ Everyone plays on their own phone, from anywhere, with no accounts or app instal
 
 > This is an unofficial fan project for playing with friends. It is not affiliated with or endorsed by the publishers of Love Letter, and "Love Letter" is their trademark. The card art and rules text here are original.
 
+## Screenshots
+
+Captured on the live site on an iPhone-sized screen, during a real game with a friend and two CPU players.
+
+<table>
+<tr><td><img src="docs/screenshots/01-home.webp" width="200" alt="Create or join a table"></td><td><img src="docs/screenshots/02-lobby.webp" width="200" alt="Lobby with a friend and CPU players"></td><td><img src="docs/screenshots/03-your-turn.webp" width="200" alt="Your turn"></td><td><img src="docs/screenshots/04-play-guard.webp" width="200" alt="Playing a Guard: pick a player, guess a card"></td></tr>
+<tr><td align="center"><sub>Create or join a table</sub></td><td align="center"><sub>Lobby with a friend and CPU players</sub></td><td align="center"><sub>Your turn</sub></td><td align="center"><sub>Playing a Guard: pick a player, guess a card</sub></td></tr>
+<tr><td><img src="docs/screenshots/05-chancellor.webp" width="200" alt="Chancellor: keep one, return two"></td><td><img src="docs/screenshots/06-reference.webp" width="200" alt="Reference card with unseen counts"></td><td><img src="docs/screenshots/07-round-end.webp" width="200" alt="End of a round"></td></tr>
+<tr><td align="center"><sub>Chancellor: keep one, return two</sub></td><td align="center"><sub>Reference card with unseen counts</sub></td><td align="center"><sub>End of a round</sub></td></tr>
+</table>
+
 ## How to play
 
 1. One person opens the link, enters a name and taps **Create a table**.
