@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#3a0d16">
+<title>Love Letter · Friends Table</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cinzel@5.3.0/600.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cinzel@5.3.0/800.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5.3.0/500.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5.3.0/700.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5.3.0/500-italic.css">
+<style>
+:root{--velvet:#3a0d16;--velvet2:#5c1424;--gold:#d9b25f;--gold2:#f3dc9c;--ink:#2b1a12;--parch:#f6ead0;--parch2:#e8d3a6;--muted:#b89a8a;--ok:#7fd39a;--bad:#ff8f8f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+html,body{overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+img,svg{max-width:100%}
+html{background:#1f070c}html,body{margin:0;min-height:100%}
+body{font-family:'Cormorant Garamond',Georgia,serif;color:#f7ebe0;font-size:17px;
+ background:radial-gradient(120% 80% at 50% 0%,#6b1a2c 0%,var(--velvet) 55%,#1f070c 100%) fixed;
+ min-height:100dvh;overscroll-behavior:none}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.08;
+ background-image:repeating-linear-gradient(45deg,#fff 0 1px,transparent 1px 7px),repeating-linear-gradient(-45deg,#fff 0 1px,transparent 1px 7px)}
+h1,h2,h3,.cinzel{font-family:Cinzel,Georgia,serif;letter-spacing:.04em}
+button{font-family:Cinzel,Georgia,serif;font-weight:600;border:0;cursor:pointer;color:var(--ink);
+ background:linear-gradient(180deg,var(--gold2),var(--gold));border-radius:12px;padding:13px 18px;font-size:15px;
+ box-shadow:0 2px 0 #8a6a2a,0 6px 16px rgba(0,0,0,.35)}
+button:active{transform:translateY(1px)}
+button.ghost{background:transparent;color:var(--gold2);box-shadow:inset 0 0 0 1.5px var(--gold)}
+button:disabled{opacity:.45;pointer-events:none}
+input{font:inherit;font-size:18px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--gold);background:rgba(0,0,0,.25);color:#fff;width:100%;outline:none}
+input::placeholder{color:#c9a9a0}
+.wrap{max-width:560px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom))}
+.center{text-align:center}
+.muted{color:var(--muted)}
+.row{display:flex;gap:10px;align-items:center}
+.col{display:flex;flex-direction:column;gap:12px}
+.panel{background:rgba(0,0,0,.25);border:1px solid rgba(217,178,95,.35);border-radius:16px;padding:16px}
+.title{font-size:34px;margin:18px 0 0;color:var(--gold2);text-shadow:0 2px 0 #000}
+.sub{margin:4px 0 18px;font-style:italic;color:#e7c9b6}
+.seal{width:84px;height:84px;margin:24px auto 4px;display:block}
+.code{font-family:Cinzel;font-size:clamp(30px,11vw,40px);letter-spacing:.2em;color:var(--gold2)}
+.plist{list-style:none;margin:0;padding:0}
+.plist li{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid rgba(217,178,95,.18)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none}
+.dot.off{background:#777}
+.x{margin-left:auto;padding:6px 10px;font-size:12px}
+.status{font-size:13px;color:var(--muted);text-align:center;min-height:18px}
+/* ---------- game ---------- */
+.top{display:flex;align-items:center;gap:8px;color:var(--gold2);margin-bottom:10px}
+.tinfo{flex:1;min-width:0;line-height:1.25}.tinfo b,.tinfo span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tinfo b{font:700 14px Cinzel}.tinfo span{font-size:14px;color:#e7c9b6}
+.iconbtn{flex:none;width:42px;height:42px;padding:0!important;font-size:18px;display:flex;align-items:center;justify-content:center}
+.top .pill{background:rgba(0,0,0,.3);border:1px solid rgba(217,178,95,.4);border-radius:999px;padding:5px 10px;white-space:nowrap}
+.top .sp{flex:1}
+.iconbtn{padding:7px 11px;font-size:14px;border-radius:10px}
+.opps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.opp{position:relative;background:rgba(0,0,0,.28);border:1.5px solid rgba(217,178,95,.25);border-radius:14px;padding:8px 9px;min-height:78px;transition:.2s}
+.opp.turn{border-color:var(--gold2);box-shadow:0 0 0 2px rgba(243,220,156,.35),0 0 22px rgba(243,220,156,.35)}
+.opp.out{opacity:.5;filter:grayscale(.6)}
+.opp.tgt{border-color:#fff;box-shadow:0 0 0 3px #fff}
+.opp.dim{opacity:.35}
+.opp .nm{font-family:Cinzel;font-size:14px;display:flex;gap:6px;align-items:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.hearts{font-size:12px;letter-spacing:1px;color:#ff7a8e;margin:2px 0 4px}
+.hearts .e{color:rgba(255,255,255,.18)}
+.badge{font-size:11px;font-family:Cinzel;padding:1px 6px;border-radius:6px;background:rgba(255,255,255,.12)}
+.badge.t{background:var(--gold);color:var(--ink)}
+.minis{display:flex;flex-wrap:wrap;gap:3px}
+.mini{width:20px;height:27px;border-radius:4px;font:700 12px Cinzel;display:flex;align-items:center;justify-content:center;color:#fff;border:1px solid rgba(255,255,255,.5)}
+.backmini{width:16px;height:22px;border-radius:3px;background:linear-gradient(135deg,#8c1f33,#4a0f1a);border:1px solid var(--gold);display:inline-block;margin-right:2px;vertical-align:middle}
+.logbox{margin:10px 0;background:rgba(0,0,0,.3);border-radius:12px;padding:8px 12px;font-size:15px;max-height:96px;overflow:auto;border:1px solid rgba(217,178,95,.2)}
+.logbox div{padding:2px 0;border-bottom:1px dashed rgba(255,255,255,.07)}
+.logbox div:last-child{color:var(--gold2);border:0}
+.me{background:rgba(0,0,0,.3);border:1.5px solid rgba(217,178,95,.35);border-radius:18px;padding:10px 10px 12px}
+.me.turn{border-color:var(--gold2);box-shadow:0 0 26px rgba(243,220,156,.3)}
+.prompt{font-family:Cinzel;text-align:center;color:var(--gold2);font-size:15px;margin:2px 0 10px}
+.hand{display:flex;justify-content:center;gap:12px}
+.hand .card{width:min(40vw,190px)}
+.hand .card.sel{transform:translateY(-10px);box-shadow:0 0 0 3px var(--gold2),0 14px 30px rgba(0,0,0,.6)}
+.hand .card.locked{opacity:.5}
+/* card */
+.card{container-type:inline-size;position:relative;aspect-ratio:5/7;border-radius:12px;background:linear-gradient(160deg,var(--parch),var(--parch2));color:var(--ink);
+ box-shadow:0 8px 20px rgba(0,0,0,.5),inset 0 0 0 2px #b08a45,inset 0 0 0 5px var(--parch),inset 0 0 0 6px rgba(176,138,69,.6);overflow:hidden;transition:transform .18s, box-shadow .18s;user-select:none}
+.card .art{position:absolute;left:8%;right:8%;top:7%;height:52%;border-radius:8px 8px 40% 40%/8px 8px 18% 18%;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}
+.card .art svg{width:70%;height:70%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+.card .val{position:absolute;left:5%;top:3%;width:25%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff4cf,var(--gold) 60%,#8d6a2b);display:flex;align-items:center;justify-content:center;font:800 clamp(12px,13cqw,26px) Cinzel;color:var(--ink);box-shadow:0 2px 4px rgba(0,0,0,.4);z-index:2}
+.card .cnt{position:absolute;right:6%;top:4%;font:600 10px Cinzel;color:rgba(255,255,255,.85);z-index:2}
+.card .nmb{position:absolute;left:0;right:0;top:60%;text-align:center;font:800 clamp(10px,10cqw,18px) Cinzel;letter-spacing:.06em;color:#5a1020}
+@container (max-width:125px){.card .txt,.card .cnt{display:none}.card .nmb{top:64%;font-size:clamp(7px,14cqw,14px);letter-spacing:0}}
+.card .txt{position:absolute;left:9%;right:9%;top:70%;bottom:5%;font-size:clamp(8px,6.6cqw,13px);line-height:1.15;text-align:center;font-weight:500;overflow:hidden}
+.card.small .txt{display:none}
+.card.small .nmb{top:64%;font-size:12px}
+.card.small .val{font-size:15px}
+.card.back{background:radial-gradient(circle at 50% 45%,#9c2238,#4a0f1a 75%);box-shadow:0 8px 20px rgba(0,0,0,.5),inset 0 0 0 2px var(--gold),inset 0 0 0 6px #4a0f1a,inset 0 0 0 7px rgba(217,178,95,.6)}
+.card.back svg{position:absolute;inset:28% 22%;width:56%;height:44%}
+/* sheets */
+.veil{position:fixed;inset:0;background:rgba(10,2,4,.72);backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center;z-index:50;animation:fade .2s}
+.sheet{width:100%;max-width:560px;max-height:92dvh;overflow:auto;background:linear-gradient(180deg,#4b1120,#2a0910);border-top:2px solid var(--gold);border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));animation:up .22s}
+.veil.mid{align-items:center}.veil.mid .sheet{border-radius:22px;border:2px solid var(--gold);margin:12px}
+@keyframes up{from{transform:translateY(40px);opacity:0}}@keyframes fade{from{opacity:0}}
+.sheet h2{margin:0 0 6px;color:var(--gold2);font-size:20px;text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.chip{padding:10px 14px;border-radius:12px;background:rgba(0,0,0,.3);color:#f7ebe0;box-shadow:inset 0 0 0 1.5px rgba(217,178,95,.5);font-size:14px}
+.chip.on{background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--ink)}
+.chip small{display:block;font-family:'Cormorant Garamond';font-size:12px;opacity:.8}
+.cardrow{display:flex;gap:10px;justify-content:center;margin:12px 0}
+.cardrow .card{width:40vw;max-width:170px}
+.cardrow .card.small{width:22vw;max-width:100px}
+.btnrow{display:flex;gap:10px;margin-top:14px}.btnrow button{flex:1}
+.toast{position:fixed;left:50%;top:calc(52px + env(safe-area-inset-top));transform:translateX(-50%);z-index:80;background:#1c0609;border:1.5px solid var(--gold);color:var(--gold2);padding:9px 16px;border-radius:12px;font-family:Cinzel;font-size:13px;max-width:92vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.6);animation:fade .2s}
+.res{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(217,178,95,.15)}
+.res .card{width:52px;flex:none}
+.res .who{flex:1}
+.win{color:var(--gold2);font-weight:700}
+.rules p{margin:6px 0}
+.rules .rc{display:flex;gap:10px;align-items:flex-start;margin:8px 0}
+.rules .rc .card{width:56px;flex:none}
+.lbl{font:600 12px Cinzel;color:var(--gold2);margin:4px 2px 6px;letter-spacing:.05em}
+.opps{grid-template-columns:repeat(auto-fill,minmax(108px,1fr))!important}
+.opp .nm{white-space:normal!important;align-items:flex-start!important}.opp .nm .dot{margin-top:5px}.opp .nm .ell{font-size:13px;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.opp .st{display:flex;gap:4px;align-items:center;min-height:22px;margin-bottom:3px}
+.badge.sh{background:#2f6b5a;color:#fff}
+.spot{display:flex;gap:10px;align-items:center;margin:10px 0;background:rgba(0,0,0,.32);border:1px solid rgba(217,178,95,.35);border-radius:14px;padding:8px 10px;min-height:64px;cursor:pointer}
+.spot .card{width:56px;flex:none}
+.spot.pop{animation:pop .5s}
+@keyframes pop{0%{transform:scale(.96);box-shadow:0 0 0 0 rgba(243,220,156,.8)}60%{box-shadow:0 0 0 8px rgba(243,220,156,0)}100%{transform:none}}
+.spott{font-size:15px;line-height:1.25}.spoth{font-size:12px;color:var(--gold2);margin-bottom:2px}
+.turnbar{text-align:center;font-family:Cinzel;font-size:14px;padding:9px 10px;border-radius:12px;margin-bottom:8px;background:rgba(0,0,0,.3);color:#e7c9b6}
+.turnbar.off{opacity:.8}
+.turnbar.mine{background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--ink);font-size:17px;font-weight:800;animation:pop .6s}
+.turnbar.mine span{display:block;font:600 14px 'Cormorant Garamond';margin-top:2px}
+.slot{display:flex;flex-direction:column;align-items:center;gap:6px}
+.hint{font:700 13px Cinzel;color:var(--gold2)}.hint.no{color:var(--muted);font-weight:600}
+.ref{margin-top:12px;background:linear-gradient(160deg,var(--parch),var(--parch2));color:var(--ink);border-radius:14px;padding:8px;box-shadow:inset 0 0 0 2px #b08a45}
+.refh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:0 4px 6px;font-size:13px}.refh .muted{color:#7a5a4a;font-size:12px}
+.rrow{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:9px;width:100%;padding:6px 4px;border-top:1px solid rgba(176,138,69,.35)}
+.rrow .rt{flex:1;font-size:14px;line-height:1.2}.rrow .rt b{font-family:Cinzel;font-size:13px;color:#5a1020}.rrow .rt i{font-style:normal;font-size:12px;color:#7a5a4a}
+.rrow .rl{display:flex;flex-direction:column;align-items:center;font:800 16px Cinzel;min-width:34px}.rrow .rl small{font:600 10px 'Cormorant Garamond'}
+.rcell{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 2px;border-radius:9px;background:rgba(255,255,255,.45);box-shadow:inset 0 0 0 1px rgba(176,138,69,.5)}
+.rv{flex:none;width:26px;height:26px;border-radius:50%;color:#fff;font:800 13px Cinzel;display:flex;align-items:center;justify-content:center}
+.rn{font:700 10.5px Cinzel;color:#5a1020;text-align:center}
+.rl{font-size:12px;font-weight:700}.rl.z{opacity:.35}
+.step{text-align:center;font-family:Cinzel;color:var(--gold2);margin-top:6px}
+.what{margin:12px 4px 0;padding:10px 12px;border-radius:12px;background:rgba(243,220,156,.1);border:1px solid rgba(243,220,156,.35);text-align:center;font-size:16px}
+.hist{max-height:60dvh;overflow:auto;font-size:15px}.hist div{padding:4px 0;border-bottom:1px dashed rgba(255,255,255,.08)}
+.tip{display:flex;gap:12px;align-items:flex-start;margin:10px 0;font-size:16px}.tip>b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--gold);color:var(--ink);display:flex;align-items:center;justify-content:center;font-family:Cinzel}
+@media (max-width:360px){body{font-size:16px}.wrap{padding-left:10px;padding-right:10px}.tinfo b{font-size:12.5px}.tinfo span{font-size:13px}.iconbtn{width:38px;height:38px}.opps{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))!important}.hand{gap:8px}.rrow .rt{font-size:13px}}
+.crow{display:flex;gap:8px;justify-content:center;margin:12px 0 4px}
+.cslot{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;transition:.2s;width:min(27vw,118px)}
+.cslot .card{width:100%}
+.cslot.keep .card{box-shadow:0 0 0 3px var(--gold2),0 10px 26px rgba(0,0,0,.6);transform:translateY(-6px)}
+.cslot.ret{opacity:.55}.cslot.ret .card{filter:grayscale(.5);transform:scale(.92)}
+.ctag{white-space:nowrap;font:700 10px Cinzel;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:6px;background:rgba(255,255,255,.12);color:#e7c9b6}
+.ctag.new{background:#2f6b5a;color:#fff}
+.cres{white-space:nowrap;font:700 12px Cinzel;color:var(--muted);text-align:center}.cslot.keep .cres{color:var(--gold2);font-size:14px}
+.under{margin-top:10px;padding:10px;border-radius:12px;background:rgba(0,0,0,.25);border:1px dashed rgba(217,178,95,.4);text-align:center}
+.urow{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px;font-size:15px}
+.urow>div{display:flex;flex-direction:column;align-items:center;gap:2px}.urow small{color:var(--muted);font-size:12px}.urow .mini{margin-bottom:2px}
+.conn{position:fixed;bottom:calc(8px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font:12px Cinzel;background:#7a1b1b;color:#fff;padding:6px 12px;border-radius:10px;z-index:60}
+</style>
+</head>
+<body>
+<div id="app" class="wrap"></div>
+<div id="layer"></div>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.17.0/dist/mqtt.min.js" integrity="sha384-lZUG9jmSBWAyKNozVczkWRUdfxVgKyhOKY1Do0G71s6q+DxHIsq+JAHZNGb9nFoO" crossorigin="anonymous"></script>
+<script src="engine.js"></script>
+<script>
+(() => {
+const E = Engine, C = E.CARDS;
+const $app = document.getElementById('app'), $layer = document.getElementById('layer');
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const LS = { get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }, del: (k) => { try { localStorage.removeItem(k); } catch {} } };
+const qs = new URLSearchParams(location.search);
+let myId = LS.get('ll_pid'); if (!myId) { myId = 'u' + Math.random().toString(36).slice(2, 10); LS.set('ll_pid', myId); }
+let myName = LS.get('ll_name', '');
+
+/* ---------------- card art (original) ---------------- */
+const COLORS = { 0: ['#3c3f58', '#1c1e2e'], 1: ['#7a5230', '#3f2a17'], 2: ['#4a6b8a', '#223548'], 3: ['#5c3a6e', '#2c1b36'], 4: ['#b6577a', '#6a2840'],
+  5: ['#2f6b5a', '#173a30'], 6: ['#6f6a2a', '#3a3714'], 7: ['#8a2230', '#4a0f19'], 8: ['#7c2f8a', '#3f1546'], 9: ['#c48a2a', '#6e4710'] };
+const G = '#f3dc9c', G2 = '#c99a3f';
+const ART = {
+  0: `<path d="M8 34c6-10 18-12 26-6 2 2 6 2 8 0 8-6 20-4 26 6-2 10-12 16-22 12-4-2-8-2-12 0-10 4-22-2-26-12z" fill="${G}"/><ellipse cx="26" cy="36" rx="7" ry="4" fill="#1c1e2e"/><ellipse cx="54" cy="36" rx="7" ry="4" fill="#1c1e2e"/><path d="M40 54v16M34 64h12" stroke="${G}" stroke-width="3"/>`,
+  1: `<path d="M40 6l5 12h-10z" fill="${G}"/><rect x="38.5" y="17" width="3" height="58" fill="${G2}"/><path d="M18 30h26v18c0 12-8 20-13 22-5-2-13-10-13-22z" fill="${G}" stroke="${G2}" stroke-width="2"/><path d="M31 36v26M22 45h18" stroke="#3f2a17" stroke-width="3"/>`,
+  2: `<path d="M6 40c10-16 22-22 34-22s24 6 34 22c-10 16-22 22-34 22S16 56 6 40z" fill="${G}"/><circle cx="40" cy="40" r="12" fill="#223548"/><circle cx="40" cy="40" r="5" fill="${G}"/><path d="M40 6v8M40 66v8M14 14l5 6M66 14l-5 6" stroke="${G}" stroke-width="3" stroke-linecap="round"/>`,
+  3: `<path d="M14 66L62 12M66 66L18 12" stroke="${G}" stroke-width="5" stroke-linecap="round"/><path d="M10 58l12 12M70 58L58 70" stroke="${G2}" stroke-width="6" stroke-linecap="round"/><circle cx="40" cy="39" r="7" fill="${G2}" stroke="${G}" stroke-width="2"/>`,
+  4: `<g fill="${G}"><circle cx="40" cy="26" r="11"/><circle cx="27" cy="38" r="11"/><circle cx="53" cy="38" r="11"/><circle cx="32" cy="52" r="11"/><circle cx="48" cy="52" r="11"/></g><circle cx="40" cy="41" r="8" fill="#6a2840"/><circle cx="40" cy="41" r="4" fill="${G}"/>`,
+  5: `<path d="M14 56l4-28 12 12 10-20 10 20 12-12 4 28z" fill="${G}" stroke="${G2}" stroke-width="2"/><rect x="14" y="56" width="52" height="9" rx="2" fill="${G2}"/><circle cx="40" cy="44" r="4" fill="#173a30"/>`,
+  6: `<rect x="18" y="16" width="44" height="50" rx="3" fill="${G}"/><ellipse cx="18" cy="16" rx="6" ry="4" fill="${G2}"/><ellipse cx="62" cy="66" rx="6" ry="4" fill="${G2}"/><path d="M26 28h28M26 36h28M26 44h20" stroke="#3a3714" stroke-width="2.5"/><path d="M50 50l18-28 3 2-17 28z" fill="${G2}"/>`,
+  7: `<path d="M8 58L6 22l16 14 8-22 10 16 10-16 8 22 16-14-2 36z" fill="${G}" stroke="${G2}" stroke-width="2"/><rect x="8" y="58" width="64" height="10" rx="2" fill="${G2}"/><circle cx="6" cy="21" r="4" fill="${G}"/><circle cx="74" cy="21" r="4" fill="${G}"/><circle cx="40" cy="28" r="4" fill="${G}"/><circle cx="24" cy="48" r="4" fill="#4a0f19"/><circle cx="40" cy="48" r="5" fill="#4a0f19"/><circle cx="56" cy="48" r="4" fill="#4a0f19"/>`,
+  8: `<path d="M40 8l22 22-22 42-22-42z" fill="${G}" stroke="${G2}" stroke-width="2"/><path d="M18 30h44M40 8l-8 22 8 42 8-42z" stroke="${G2}" stroke-width="2" fill="none"/>`,
+  9: `<path d="M12 50c8-18 16-26 28-34 12 8 20 16 28 34z" fill="${G}" stroke="${G2}" stroke-width="2"/><path d="M40 56c-6-6-14-10-14-17 0-5 6-8 10-4l4 4 4-4c4-4 10-1 10 4 0 7-8 11-14 17z" fill="#b8323f"/><circle cx="40" cy="16" r="4" fill="${G}"/><rect x="10" y="52" width="60" height="8" rx="3" fill="${G2}"/>`,
+};
+const sealSVG = `<svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" fill="#b8323f"/><circle cx="40" cy="40" r="34" fill="none" stroke="#7d1724" stroke-width="5" stroke-dasharray="6 4"/><circle cx="40" cy="40" r="24" fill="#a22a37" stroke="#e7a0a6" stroke-opacity=".35"/><path d="M40 55c-8-7-15-11-15-19 0-6 7-9 11-4l4 4 4-4c4-5 11-2 11 4 0 8-7 12-15 19z" fill="#f3dc9c"/></svg>`;
+function cardHTML(v, opts = {}) {
+  if (v === -1 || v == null) return `<div class="card back ${opts.cls || ''}">${sealSVG.replace('<svg', '<svg')}</div>`;
+  const c = C[v], [a, b] = COLORS[v];
+  return `<div class="card ${opts.cls || ''}" ${opts.attr || ''}><div class="val">${v}</div><div class="cnt">×${c.count}</div>
+  <div class="art" style="background:radial-gradient(circle at 50% 35%,${a},${b})"><svg viewBox="0 0 80 80">${ART[v]}</svg></div>
+  <div class="nmb">${c.name}</div><div class="txt">${c.text}</div></div>`;
+}
+const miniHTML = (v) => `<span class="mini" style="background:${COLORS[v][0]}" title="${C[v].name}">${v}</span>`;
+
+/* ---------------- UI helpers ---------------- */
+function toast(msg, ms = 2600) { document.querySelectorAll('.toast').forEach((x) => x.remove()); const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), ms); }
+function sheet(html, { mid = false, dismiss = true } = {}) {
+  closeSheet(); const v = document.createElement('div'); v.className = 'veil' + (mid ? ' mid' : ''); v.innerHTML = `<div class="sheet">${html}</div>`;
+  if (dismiss) v.addEventListener('click', (e) => { if (e.target === v) closeSheet(); });
+  $layer.appendChild(v); return v.firstChild;
+}
+function closeSheet() { $layer.innerHTML = ''; ui.sheet = null; }
+let connBanner = null;
+function setConn(msg) { if (!msg) { connBanner?.remove(); connBanner = null; return; } if (!connBanner) { connBanner = document.createElement('div'); connBanner.className = 'conn'; document.body.appendChild(connBanner); } connBanner.textContent = msg; }
+
+/* ---------------- networking: encrypted relay over several public MQTT servers ---------------- */
+const BROKERS = qs.get('mq') ? qs.get('mq').split(',') : ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt', 'wss://mqtt.eclipseprojects.io:443/mqtt'];
+const TOPIC = 'loveletter-friends-table/v2/';
+const net = { role: null, code: null, clients: [], up: new Set(), keys: {}, bind: {}, seen: {}, lastAid: {}, state: null, view: null, lastPong: 0, timers: [], mids: new Map(), myKP: null, hostPub: null, shared: null, t0: 0, pending: null };
+const ui = { sel: null, target: null, guess: null, sheet: null, lastLog: 0, keep: null, swap: false };
+const base = () => TOPIC + net.code + '/';
+const rid = () => Math.random().toString(36).slice(2, 12);
+function genCode() { const A = 'ABCDEFGHJKMNPQRSTUVWXYZ'; let s = ''; for (let i = 0; i < 4; i++) s += A[Math.floor(Math.random() * A.length)]; return s; }
+
+// --- end-to-end encryption (ECDH P-256 → AES-GCM). The public servers only ever see ciphertext. ---
+const te = new TextEncoder(), td = new TextDecoder();
+function b64(buf) { const a = new Uint8Array(buf); let s = ''; for (let i = 0; i < a.length; i += 8192) s += String.fromCharCode.apply(null, a.subarray(i, i + 8192)); return btoa(s); }
+const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const EC = { name: 'ECDH', namedCurve: 'P-256' };
+async function loadKP(key) {
+  const saved = LS.get(key);
+  if (saved) try { return { priv: await crypto.subtle.importKey('jwk', saved.priv, EC, false, ['deriveKey']), pub: saved.pub }; } catch {}
+  const kp = await crypto.subtle.generateKey(EC, true, ['deriveKey']);
+  const priv = await crypto.subtle.exportKey('jwk', kp.privateKey), p = await crypto.subtle.exportKey('jwk', kp.publicKey);
+  const pub = { x: p.x, y: p.y }; LS.set(key, { priv, pub });
+  return { priv: kp.privateKey, pub };
+}
+const keyCache = new Map();
+function sharedKey(priv, pub) {
+  const id = pub.x + pub.y; if (keyCache.has(id)) return keyCache.get(id);
+  const k = crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: pub.x, y: pub.y, ext: true }, EC, false, [])
+    .then((pk) => crypto.subtle.deriveKey({ name: 'ECDH', public: pk }, priv, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']));
+  keyCache.set(id, k); k.catch(() => keyCache.delete(id)); return k;
+}
+async function seal(key, obj) { const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, te.encode(JSON.stringify(obj))); return { iv: b64(iv), ct: b64(ct) }; }
+async function unseal(key, m) { return JSON.parse(td.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(m.iv) }, key, unb64(m.ct)))); }
+function freshMid(mid) { if (!mid || net.mids.has(mid)) return false; net.mids.set(mid, 1); if (net.mids.size > 800) net.mids.delete(net.mids.keys().next().value); return true; }
+
+// --- transport: connect to every server at once; send on all, de-duplicate on receive ---
+function mqConnect(subs, onMsg, onUp) {
+  net.t0 = Date.now();
+  net.clients = BROKERS.map((url) => {
+    const c = mqtt.connect(url, { clientId: 'llft_' + rid(), clean: true, connectTimeout: 8000, reconnectPeriod: 3000, keepalive: 30, protocolVersion: 4 });
+    c.on('connect', () => { net.up.add(url); c.subscribe(subs, { qos: 1 }); onUp?.(c); updConn(); });
+    const down = () => { net.up.delete(url); updConn(); };
+    c.on('close', down); c.on('offline', down); c.on('error', () => {});
+    c.on('message', (topic, payload) => { let m; try { m = JSON.parse(payload.toString()); } catch { return; } onMsg(topic, m); });
+    return c;
+  });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { for (const c of net.clients) if (!c.connected) c.reconnect(); if (net.role === 'client') clientTick(true); } });
+  net.timers.push(setInterval(updConn, 2000));
+}
+function publish(topic, obj, retain = false) { const s = JSON.stringify(obj); for (const c of net.clients) if (c.connected) c.publish(topic, s, { qos: 1, retain }); }
+function updConn() {
+  if (!net.up.size) return setConn(Date.now() - net.t0 < 9000 ? 'Connecting to game servers…' : "Can't reach any game server — check your internet connection");
+  if (net.role === 'client') {
+    if (net.rejected) return setConn(null);
+    if (!net.shared) return setConn(Date.now() - net.t0 < 10000 ? 'Looking for table ' + net.code + '…' : `No table "${net.code}" found — check the code, or the host's screen may be off`);
+    if (!net.view) return setConn('Joining…');
+    if (Date.now() - net.lastPong > 12000) return setConn("Host's phone is offline — the game resumes when they're back");
+  }
+  setConn(null);
+}
+
+// ----- host -----
+async function hostStart(code, resumeState) {
+  if (!secureOK()) return;
+  net.role = 'host'; net.code = code;
+  net.state = resumeState || E.create(myId, myName);
+  if (resumeState) E.addPlayer(net.state, myId, myName);
+  net.bind = LS.get('ll2_bind_' + code, {});
+  net.myKP = await loadKP('ll2_hk_' + code);
+  history.replaceState(null, '', '?' + keepParams({ room: code }));
+  mqConnect([base() + 'h'], (t, m) => onHostRaw(m), (c) => c.publish(base() + 'hk', JSON.stringify({ pub: net.myKP.pub }), { qos: 1, retain: true }));
+  net.timers.push(setInterval(() => { // presence sweep
+    let changed = false; const now = Date.now();
+    for (const id in net.seen) if (net.seen[id] && now - net.seen[id] > 12000) { net.seen[id] = 0; changed = true; }
+    if (changed) pushAll();
+  }, 3000));
+  persist(); pushAll(); render();
+}
+async function onHostRaw(m) {
+  if (!m || !freshMid(m.mid) || typeof m.pid !== 'string' || !m.pub || !m.pub.x) return;
+  const pid = m.pid.slice(0, 40), bound = net.bind[pid];
+  if (bound && (bound.x !== m.pub.x || bound.y !== m.pub.y)) return; // someone else claiming this seat
+  let key, msg;
+  try { key = await sharedKey(net.myKP.priv, m.pub); msg = await unseal(key, m); } catch { return; }
+  if (!bound) { if (msg.type !== 'hello') return; net.bind[pid] = m.pub; LS.set('ll2_bind_' + net.code, net.bind); }
+  net.keys[pid] = key;
+  onHostMsg(pid, msg);
+}
+function onHostMsg(pid, m) {
+  net.seen[pid] = Date.now();
+  if (m.type === 'hello') {
+    const r = E.addPlayer(net.state, pid, String(m.name || 'Player').slice(0, 18));
+    if (!r.ok) { sendTo(pid, { type: 'reject', msg: r.err }); return; }
+    persist(); pushAll(); return;
+  }
+  if (m.type === 'ping') { if (m.seq !== net.state.seq) sendState(pid); else sendTo(pid, { type: 'pong' }); return; }
+  if (m.type === 'act') {
+    if (m.aid && net.lastAid[pid] === m.aid) { sendState(pid); return; } // repeat of an action already handled
+    net.lastAid[pid] = m.aid; hostDispatch(pid, m.a);
+  }
+}
+async function sendTo(pid, obj) { const key = net.keys[pid]; if (!key) return; const s = await seal(key, obj); publish(base() + 'p/' + pid, { mid: rid(), ...s }); }
+const sendState = (pid) => sendTo(pid, { type: 'state', v: E.viewFor(net.state, pid), on: online() });
+function hostDispatch(pid, a) {
+  if (!a || typeof a !== 'object') return;
+  const r = E.apply(net.state, pid, a);
+  if (!r.ok) { if (pid === myId) toast(r.err); else { sendTo(pid, { type: 'err', msg: r.err }); sendState(pid); } return; }
+  net.state = r.state; persist(); pushAll();
+}
+function online() { const o = { [myId]: true }; const now = Date.now(); for (const p of net.state.players) if (p.bot) o[p.id] = true; else if (p.id !== myId) o[p.id] = !!net.seen[p.id] && now - net.seen[p.id] < 12000; return o; }
+function pushAll() {
+  const on = online();
+  for (const p of net.state.players) if (!p.bot && p.id !== myId && net.keys[p.id]) sendTo(p.id, { type: 'state', v: E.viewFor(net.state, p.id), on });
+  receive(E.viewFor(net.state, myId), on);
+  scheduleBot();
+}
+let botT = null, botKey = null;
+function scheduleBot() {
+  const s = net.state; if (s.phase !== 'play') return;
+  const p = s.players.find((x) => x.id === s.turn); if (!p || !p.bot) return;
+  const key = s.seq + ':' + s.turn + ':' + s.stage; if (key === botKey) return; botKey = key;
+  clearTimeout(botT);
+  botT = setTimeout(() => {
+    if (net.state.seq + ':' + net.state.turn + ':' + net.state.stage !== key) return;
+    const a = E.botMove(E.viewFor(net.state, p.id));
+    const r = E.apply(net.state, p.id, a);
+    if (r.ok) { net.state = r.state; persist(); pushAll(); } else console.warn('bot', r.err, a);
+  }, s.stage === 'chancellor' ? 1800 : 3000 + Math.random() * 1200);
+}
+function persist() { LS.set('ll2_host_' + net.code, { state: net.state, t: Date.now() }); }
+function closeTable() { for (const c of net.clients) if (c.connected) c.publish(base() + 'hk', '', { qos: 1, retain: true }); LS.del('ll2_host_' + net.code); }
+
+// ----- client -----
+async function clientStart(code) {
+  if (!secureOK()) return;
+  net.role = 'client'; net.code = code;
+  history.replaceState(null, '', '?' + keepParams({ room: code }));
+  net.myKP = await loadKP('ll2_ck_' + code);
+  render();
+  mqConnect([base() + 'hk', base() + 'p/' + myId], onClientRaw, () => { if (net.shared) sendHost({ type: 'hello', name: myName }); });
+  net.timers.push(setInterval(() => clientTick(false), 2500));
+}
+function clientTick(force) {
+  if (!net.shared) return;
+  if (!net.view || Date.now() - net.lastPong > 7000) sendHost({ type: 'hello', name: myName });
+  else sendHost({ type: 'ping', seq: net.view.seq });
+  const p = net.pending; // resend an action the host hasn't confirmed (e.g. its phone was asleep)
+  if (p && net.view && net.view.seq === p.seq && (force || Date.now() - p.t > 3000)) { p.t = Date.now(); sendHost({ type: 'act', a: p.a, aid: p.aid }); }
+  updConn();
+}
+async function onClientRaw(topic, m) {
+  if (topic.endsWith('/hk')) {
+    if (!m || !m.pub || !m.pub.x) return;
+    if (net.hostPub && net.hostPub.x === m.pub.x && net.hostPub.y === m.pub.y) return;
+    net.hostPub = m.pub; net.shared = await sharedKey(net.myKP.priv, m.pub);
+    sendHost({ type: 'hello', name: myName }); updConn(); return;
+  }
+  if (!net.shared || !m || !freshMid(m.mid)) return;
+  let msg; try { msg = await unseal(net.shared, m); } catch { return; }
+  net.lastPong = Date.now();
+  if (msg.type === 'state') {
+    if (net.view && msg.v.seq < net.view.seq) return;
+    if (net.pending && msg.v.seq !== net.pending.seq) net.pending = null;
+    receive(msg.v, msg.on); updConn();
+  } else if (msg.type === 'err') { net.pending = null; toast(msg.msg); }
+  else if (msg.type === 'reject') { net.rejected = msg.msg; updConn(); render(); }
+  else updConn();
+}
+async function sendHost(obj) { if (!net.shared) return; const s = await seal(net.shared, obj); publish(base() + 'h', { mid: rid(), pid: myId, pub: net.myKP.pub, ...s }); }
+function send(a) {
+  if (net.role === 'host') return hostDispatch(myId, a);
+  if (!net.shared) return toast('Not connected yet');
+  const aid = rid(); net.pending = { a, aid, seq: net.view ? net.view.seq : -1, t: Date.now() };
+  sendHost({ type: 'act', a, aid });
+}
+function secureOK() {
+  if (window.crypto && crypto.subtle && window.mqtt) return true;
+  const why = !window.mqtt ? ['Couldn\'t load the game', 'Part of the game failed to download. Check your internet connection and reload the page.'] : ['Open this over https', 'This page needs a secure (https://) address to connect players.'];
+  $app.innerHTML = `<div class="col center"><div class="seal">${sealSVG}</div><h2>${why[0]}</h2><p>${why[1]}</p><button onclick="location.reload()">Reload</button></div>`;
+  return false;
+}
+function keepParams(extra) { const p = new URLSearchParams(); for (const k of ['mq']) if (qs.get(k)) p.set(k, qs.get(k)); for (const k in extra) p.set(k, extra[k]); return p.toString(); }
+
+/* ---------------- state in ---------------- */
+function receive(v, on) {
+  const prev = net.view; net.view = v; net.on = on || {};
+  // new log lines → toast the newest one (not on first load)
+  if (prev && v.phase === 'play' && v.turn === myId && (prev.turn !== myId || prev.round !== v.round)) { navigator.vibrate?.(120); }
+  if (prev && prev.phase === 'play' && v.phase === 'play' && !prev.out[myId] && v.out[myId] && v.round === prev.round) ui.knocked = v.last;
+  if (v.turn !== myId || v.stage !== 'play') { ui.sel = null; }
+  render();
+  showReveals();
+}
+function showReveals() {
+  const v = net.view; if (!v || ui.sheet) return;
+  if (v.phase !== 'lobby' && showTips(false)) return;
+  const key = 'll_seen_' + net.code + '_' + myId; const seen = LS.get(key, 0);
+  if (v.phase !== 'play') { const mx = Math.max(seen, ...v.reveals.map((x) => x.n)); if (mx > seen) LS.set(key, mx); return; }
+  const r = v.reveals.find((x) => x.n > seen && x.round === v.round);
+  if (!r) {
+    if (ui.knocked && v.phase === 'play') { const L = ui.knocked; ui.knocked = null;
+      const s = sheet(`<h2>You're out of this round</h2><div class="cardrow">${cardHTML(L.card, { cls: 'small' })}</div><div class="what">${L.lines.map(esc).join('<br>')}</div><p class="center muted">Watch the others finish — you're back in next round.</p><div class="btnrow"><button id="okr">OK</button></div>`, { mid: true });
+      ui.sheet = 'reveal'; s.querySelector('#okr').onclick = () => { closeSheet(); render(); }; }
+    return;
+  }
+  LS.set(key, r.n); if (r.kind === 'baron') ui.knocked = null;
+  const N = (id) => esc(nameOf(id));
+  let h = '';
+  if (r.kind === 'priest') h = `<h2>Priest — secret peek</h2><p class="center">Only you can see this. ${N(r.who)} is holding:</p><div class="cardrow">${cardHTML(r.card)}</div>`;
+  if (r.kind === 'baron') {
+    const meA = r.a === myId, mine = meA ? r.ac : r.bc, theirs = meA ? r.bc : r.ac, other = meA ? r.b : r.a;
+    const res = mine > theirs ? `Your card is higher — ${N(other)} is out!` : mine < theirs ? 'Their card is higher — you are out of the round.' : 'A tie — nobody is out.';
+    h = `<h2>Baron — secret comparison</h2><div class="cardrow"><div class="center">${cardHTML(mine)}<div>You</div></div><div class="center">${cardHTML(theirs)}<div>${N(other)}</div></div></div><p class="center win">${res}</p>`;
+  }
+  if (r.kind === 'king') {
+    const meA = r.a === myId, gave = meA ? r.ac : r.bc, got = meA ? r.bc : r.ac, other = meA ? r.b : r.a;
+    h = `<h2>King — hands traded</h2><p class="center">${meA ? 'You traded with' : 'The King made you trade with'} ${N(other)}.</p><div class="cardrow"><div class="center">${cardHTML(gave, { cls: 'small' })}<div class="muted">gave</div></div><div class="center">${cardHTML(got, { cls: 'small' })}<div class="win">received</div></div></div>`;
+  }
+  if (r.kind === 'prince') h = `<h2>Prince</h2><p class="center">${r.by === myId ? 'You discarded' : N(r.by) + ' made you discard'} <b>${C[r.lost].name}</b>. Your new card:</p><div class="cardrow">${cardHTML(r.card)}</div>`;
+  const s = sheet(h + `<div class="btnrow"><button id="okr">Got it</button></div>`, { mid: true });
+  ui.sheet = 'reveal';
+  s.querySelector('#okr').onclick = () => { closeSheet(); showReveals(); if (!ui.sheet) render(); };
+}
+const nameOf = (id) => (net.view?.players.find((p) => p.id === id) || { name: 'Someone' }).name;
+
+/* ---------------- render ---------------- */
+function render() {
+  if (!net.role) return renderHome();
+  if (net.rejected) { $app.innerHTML = `<div class="col center"><div class="seal">${sealSVG}</div><h2>Can't join</h2><p>${esc(net.rejected)}</p><button id="home">Back</button></div>`; $app.querySelector('#home').onclick = goHome; return; }
+  const v = net.view;
+  if (!v) { $app.innerHTML = `<div class="col center" style="margin-top:30vh"><div class="seal" style="animation:fade 1s infinite alternate">${sealSVG}</div><p class="muted">Finding table ${esc(net.code)}…</p></div>`; return; }
+  if (v.phase === 'lobby') return renderLobby(v);
+  renderGame(v);
+  if (v.phase === 'roundEnd' || v.phase === 'gameOver') renderRoundEnd(v);
+  else if (ui.sheet === 'round') closeSheet();
+}
+
+function renderHome() {
+  const code = (qs.get('room') || '').toUpperCase();
+  $app.innerHTML = `<div class="col center"><div class="seal">${sealSVG}</div>
+    <h1 class="title">Love Letter</h1><div class="sub">a friends' table · 2–6 suitors · play from anywhere</div>
+    <div class="panel col"><input id="nm" maxlength="18" placeholder="Your name" value="${esc(myName)}" autocomplete="nickname">
+    ${code ? `<div class="muted">Joining table <b class="cinzel" style="color:var(--gold2)">${esc(code)}</b></div><button id="join1">Join table</button>` :
+    `<button id="create">Create a table</button><div class="muted">— or join one —</div><div class="row"><input id="code" maxlength="4" placeholder="CODE" style="text-transform:uppercase;letter-spacing:.3em;text-align:center"><button id="join" style="flex:none">Join</button></div>`}
+    </div><button class="ghost" id="rules">How to play</button></div>`;
+  const nm = $app.querySelector('#nm');
+  const need = () => { myName = nm.value.trim().slice(0, 18); if (!myName) { nm.focus(); toast('Enter your name first'); return false; } LS.set('ll_name', myName); return true; };
+  $app.querySelector('#rules').onclick = showRules;
+  if (code) $app.querySelector('#join1').onclick = () => need() && begin(code);
+  else {
+    $app.querySelector('#create').onclick = () => need() && hostStart(genCode());
+    $app.querySelector('#join').onclick = () => { const c = $app.querySelector('#code').value.trim().toUpperCase(); if (c.length !== 4) return toast('Enter the 4-letter code'); need() && begin(c); };
+  }
+}
+function begin(code) {
+  const saved = LS.get('ll2_host_' + code);
+  if (saved && saved.state && saved.state.host === myId) hostStart(code, saved.state); else clientStart(code);
+}
+function goHome() { location.href = location.pathname + (keepParams({}) ? '?' + keepParams({}) : ''); }
+
+function renderLobby(v) {
+  const isHost = v.host === myId, link = location.origin + location.pathname + '?' + keepParams({ room: net.code });
+  $app.innerHTML = `<div class="col"><div class="center" style="margin-top:10px"><div class="muted cinzel">Table code</div><div class="code">${esc(net.code)}</div>
+    <div class="row" style="justify-content:center;margin-top:8px"><button id="share">Invite friends</button><button class="ghost" id="rules">Rules</button></div></div>
+    <div class="panel"><h3 style="margin:0 0 6px;color:var(--gold2)">Suitors at the table (${v.players.length}/6)</h3><ul class="plist">
+    ${v.players.map((p) => `<li><span class="dot ${net.on[p.id] ? '' : 'off'}"></span><span>${esc(p.name)}${p.id === v.host ? ' <span class="badge">host</span>' : ''}${p.id === myId ? ' <span class="badge">you</span>' : ''}${p.bot ? ' <span class="badge">🤖 CPU</span>' : ''}</span>
+      ${isHost && p.id !== myId ? `<button class="ghost x" data-kick="${esc(p.id)}">Remove</button>` : ''}</li>`).join('')}</ul></div>
+    ${isHost ? `${v.players.length < 6 ? '<button class="ghost" id="addbot">＋ Add CPU player</button>' : ''}<button id="start">${v.players.length < 2 ? 'Play against a CPU' : 'Deal the cards'}</button><div class="status">${v.players.length < 2 ? 'Nobody else here yet — invite friends, add CPU players, or just start and a CPU will join you.' : `First to ${E.TOKENS_TO_WIN[v.players.length]} tokens wins. Keep this screen open — your phone is the table.`}</div>`
+      : `<div class="status">Waiting for ${esc(nameOf(v.host))} to deal…</div><button class="ghost" id="leave">Leave table</button>`}${refCardHTML(null)}</div>`;
+  $app.querySelector('#share').onclick = async () => {
+    const text = `Join my Love Letter table — code ${net.code}`;
+    if (navigator.share) { try { await navigator.share({ title: 'Love Letter', text, url: link }); return; } catch {} }
+    try { await navigator.clipboard.writeText(link); toast('Invite link copied'); } catch { prompt('Copy this link', link); }
+  };
+  $app.querySelector('#rules').onclick = showRules;
+  $app.querySelectorAll('.rrow').forEach((b) => (b.onclick = () => showCard(+b.dataset.c)));
+  $app.querySelectorAll('[data-kick]').forEach((b) => (b.onclick = () => send({ t: 'kick', id: b.dataset.kick })));
+  $app.querySelector('#start')?.addEventListener('click', () => send({ t: 'start' }));
+  $app.querySelector('#addbot')?.addEventListener('click', () => send({ t: 'addBot' }));
+  $app.querySelector('#leave')?.addEventListener('click', () => { send({ t: 'leave' }); setTimeout(goHome, 300); });
+}
+
+function hearts(n, goal) { let s = ''; for (let i = 0; i < Math.max(goal, n); i++) s += i < n ? '♥' : '<span class="e">♥</span>'; return s; }
+function unseen(v) {
+  const left = {}; for (const k in C) left[k] = C[k].count;
+  for (const id in v.discards) for (const c of v.discards[id]) left[c]--;
+  for (const c of v.faceUp) left[c]--; for (const c of v.hands[myId] || []) left[c]--;
+  return left;
+}
+
+function seatOrder(v) { // others, starting with whoever plays after me
+  const ids = v.players.map((p) => p.id), i = ids.indexOf(myId);
+  return i < 0 ? v.players : ids.slice(i + 1).concat(ids.slice(0, i)).map((id) => v.players.find((p) => p.id === id));
+}
+const POWER = { 0: 'No effect. If you are the only player left who played a Spy, +1 ♥ at round end',
+  1: 'Guess another player\'s card (not Guard). Right guess → they\'re out', 2: 'Secretly look at another player\'s card',
+  3: 'Secretly compare cards with another player. Lower card is out', 4: 'Nobody can target you until your next turn',
+  5: 'Any player (even you) discards their card and draws a new one', 6: 'Draw 2, keep 1 of your 3, put 2 at the bottom of the deck',
+  7: 'Swap cards with another player', 8: 'Must be played if you also hold the King or a Prince', 9: 'If you play or discard her, you\'re out' };
+function refCardHTML(v) {
+  const left = v && v.phase !== 'lobby' ? unseen(v) : null;
+  return `<div class="ref" id="ref"><div class="refh"><span class="cinzel">Reference card</span>${left ? '<span class="muted">left = not seen yet</span>' : '<span class="muted">count in deck</span>'}</div>
+  ${Object.keys(C).map((k) => `<button class="rrow" data-c="${k}"><span class="rv" style="background:${COLORS[k][0]}">${k}</span><span class="rt"><b>${C[k].name}</b> <i>×${C[k].count}</i><br><span>${POWER[k]}</span></span>${left ? `<span class="rl ${left[k] > 0 ? '' : 'z'}">${Math.max(0, left[k])}<small>left</small></span>` : ''}</button>`).join('')}</div>`;
+}
+function lastMoveHTML(v) {
+  const L = v.last;
+  if (!L) return `<div class="spot"><div class="spott muted">${v.phase === 'play' ? `Round ${v.round} started — ${esc(nameOf(v.turn))} goes first.` : ''}</div></div>`;
+  const fresh = L.n !== ui.lastSpot; ui.lastSpot = L.n;
+  return `<div class="spot ${fresh ? 'pop' : ''}" id="spot">${cardHTML(L.card, { cls: 'small' })}<div class="spott"><div class="cinzel spoth">Last move · ${L.by === myId ? 'You' : esc(nameOf(L.by))}</div>
+    ${L.lines.map((t) => `<div>${esc(t)}</div>`).join('')}<div class="muted" style="font-size:12px;margin-top:2px">tap for full history</div></div></div>`;
+}
+function renderGame(v) {
+  const me = v.players.find((p) => p.id === myId);
+  const goal = v.goal || E.TOKENS_TO_WIN[v.players.length];
+  const myTurn = v.phase === 'play' && v.turn === myId;
+  const hand = v.hands[myId] || [];
+  const forced = myTurn && E.mustPlayCountess(hand);
+  const turnP = v.players.find((p) => p.id === v.turn);
+  const oppHTML = seatOrder(v).map((p, k) => {
+    const out = v.out[p.id], prot = v.prot[p.id], turn = v.turn === p.id;
+    return `<div class="opp ${turn ? 'turn' : ''} ${out ? 'out' : ''}" data-p="${esc(p.id)}">
+      <div class="nm"><span class="dot ${net.on[p.id] ? '' : 'off'}"></span><span class="ell">${p.bot ? '🤖 ' : ''}${esc(p.name)}</span></div>
+      <div class="hearts">${hearts(p.tokens, goal)}</div>
+      <div class="st">${turn ? `<span class="badge t">${p.bot ? 'playing…' : 'their turn'}</span>` : out ? `<span class="badge">${v.left[p.id] ? 'left' : 'out'}</span>` : prot ? '<span class="badge sh">🛡 safe</span>' : `<span class="muted">${k === 0 && v.phase === 'play' && !myTurn ? '' : ''}</span>`}
+        ${!out ? (v.hands[p.id] || []).map(() => '<span class="backmini"></span>').join('') : ''}</div>
+      <div class="minis">${(v.discards[p.id] || []).map(miniHTML).join('')}</div></div>`;
+  }).join('');
+  let bar = '';
+  if (v.phase === 'play') {
+    if (!me) bar = `<div class="turnbar">Watching</div>`;
+    else if (v.out[myId]) bar = `<div class="turnbar off">You're out this round — ${esc(nameOf(v.turn))} is playing</div>`;
+    else if (myTurn && v.stage === 'chancellor') bar = `<div class="turnbar mine">Chancellor: choose which card to keep</div>`;
+    else if (myTurn) bar = `<div class="turnbar mine">Your turn! <span>${forced ? 'You must play the Countess (rule: it can\'t stay with a King or Prince).' : 'Tap one card to play. You keep the other.'}</span></div>`;
+    else bar = `<div class="turnbar">${esc(nameOf(v.turn))}${turnP?.bot ? ' (CPU) is choosing a card…' : "'s turn — wait for them"}</div>`;
+  }
+  $app.innerHTML = `
+  <div class="top"><div class="tinfo"><b>Round ${v.round} · first to ${goal}♥ wins</b><span>Table ${esc(net.code)} · ${v.deckCount} card${v.deckCount === 1 ? '' : 's'} left in deck</span></div>
+    <button class="ghost iconbtn" id="jref" aria-label="Reference card">📜</button><button class="ghost iconbtn" id="menu" aria-label="Menu">☰</button></div>
+  <div class="lbl">Other players <span class="muted">· in turn order →</span></div>
+  <div class="opps">${oppHTML}</div>
+  ${v.faceUp.length ? `<div class="row" style="margin-top:8px;gap:6px;justify-content:center"><span class="muted" style="font-size:13px">Removed face up this round:</span>${v.faceUp.map(miniHTML).join('')}</div>` : ''}
+  ${lastMoveHTML(v)}
+  ${bar}
+  <div class="me ${myTurn ? 'turn' : ''}">
+    <div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="cinzel" style="font-size:14px">Your hand${v.prot[myId] ? ' <span class="badge sh">🛡 safe</span>' : ''}</span>
+      <span class="hearts" style="margin:0">${me ? hearts(me.tokens, goal) : ''}</span></div>
+    <div class="hand">${v.out[myId] ? '<div class="muted" style="padding:30px 0">Out for this round</div>' : hand.map((c, i) => `<div class="slot">${cardHTML(c, { cls: (ui.sel === i ? 'sel ' : '') + (forced && c !== 8 ? 'locked' : ''), attr: `data-i="${i}"` })}${myTurn && v.stage === 'play' ? `<div class="hint ${forced && c !== 8 ? 'no' : ''}">${forced && c !== 8 ? 'must keep' : 'Play ▲'}</div>` : ''}</div>`).join('')}</div>
+    ${(v.discards[myId] || []).length ? `<div class="row" style="margin-top:10px;gap:6px"><span class="muted" style="font-size:13px">You played</span><div class="minis">${v.discards[myId].map(miniHTML).join('')}</div></div>` : ''}
+  </div>
+  ${refCardHTML(v)}`;
+  $app.querySelector('#menu').onclick = showMenu;
+  $app.querySelector('#jref').onclick = () => document.getElementById('ref').scrollIntoView({ behavior: 'smooth' });
+  $app.querySelector('.spot').onclick = showHistory;
+  $app.querySelectorAll('.rrow').forEach((b) => (b.onclick = () => showCard(+b.dataset.c)));
+  $app.querySelectorAll('.opp').forEach((el) => (el.onclick = () => showPlayer(el.dataset.p)));
+  if (myTurn && v.stage === 'play') $app.querySelectorAll('.hand .card').forEach((el) => (el.onclick = () => {
+    const i = +el.dataset.i, c = hand[i];
+    if (forced && c !== 8) return toast('Rule: the Countess must be played when you also hold a King or Prince');
+    ui.sel = i; ui.target = null; ui.guess = null; renderGame(v); playSheet(v, c);
+  }));
+  if ((ui.sheet === 'chanc' && !(myTurn && v.stage === 'chancellor')) || (ui.sheet === 'play' && !(myTurn && v.stage === 'play'))) closeSheet();
+  if (myTurn && v.stage === 'chancellor' && ui.sheet !== 'chanc') chancSheet(v);
+}
+function showHistory() {
+  const v = net.view;
+  const s = sheet(`<h2>What happened</h2><div class="hist">${v.log.slice(-40).map((l) => `<div>${esc(l.text)}</div>`).join('')}</div><div class="btnrow"><button id="cl">Close</button></div>`);
+  ui.sheet = 'info'; const h = s.querySelector('.hist'); h.scrollTop = h.scrollHeight;
+  s.querySelector('#cl').onclick = () => { closeSheet(); render(); };
+}
+function showCard(k) {
+  const left = net.view ? unseen(net.view)[k] : C[k].count;
+  const s = sheet(`<div class="cardrow">${cardHTML(k)}</div><p class="center">${C[k].count} in the deck · <b>${Math.max(0, left)}</b> you haven't seen yet</p><div class="btnrow"><button class="ghost" id="all">All rules</button><button id="cl">Close</button></div>`, { mid: true });
+  ui.sheet = 'info';
+  s.querySelector('#cl').onclick = () => { closeSheet(); render(); };
+  s.querySelector('#all').onclick = showRules;
+}
+function plainEffect(v, card, target, guess) {
+  const hand = v.hands[myId], keep = hand[hand.indexOf(card) === 0 ? 1 : 0];
+  const T = target ? (target === myId ? 'you' : esc(nameOf(target))) : null;
+  switch (card) {
+    case 0: return 'Nothing happens now. If you\'re the only one still in the round who played a Spy, you get a bonus ♥ at the end.';
+    case 1: return !T ? 'Pick a player, then guess their card.' : guess == null ? `Now guess which card ${T} is holding.` : `You ask ${T}: “Do you hold a <b>${C[guess].name}</b>?” If yes, ${T} is out of the round.`;
+    case 2: return T ? `You'll secretly see ${T}'s card. Only you see it.` : 'Pick a player whose card you want to see.';
+    case 3: return T ? `You and ${T} secretly compare cards. Your <b>${C[keep].name} (${keep})</b> vs theirs — the lower card is out.` : `Pick a player to compare with. You'll be using your <b>${C[keep].name} (${keep})</b>.`;
+    case 4: return 'Nobody can target you until your next turn.';
+    case 5: return T ? (target === myId ? `You throw away your <b>${C[keep].name}</b> and draw a new card.${keep === 9 ? ' <b>That is your Princess — you would be out!</b>' : ''}` : `${T} throws away their card and draws a new one. If it was the Princess, they're out.`) : 'Pick any player (even yourself) to throw away their card and draw a new one.';
+    case 6: return 'You draw 2 more cards, keep the best 1, and put the other 2 at the bottom of the deck.';
+    case 7: return T ? `You give ${T} your <b>${C[keep].name}</b> and take their card.` : 'Pick a player to swap hands with.';
+    case 8: return 'Nothing happens — it\'s just a bluff or a way to get rid of it.';
+    case 9: return '<b>You will be out of the round!</b> Usually you want to keep the Princess.';
+  }
+}
+function playSheet(v, card) {
+  const targets = E.validTargets(v, myId, card);
+  const needsT = E.TARGETED.has(card);
+  const left = unseen(v);
+  const draw = () => {
+    const ready = !needsT || targets.length === 0 || (ui.target && (card !== 1 || ui.guess != null));
+    const s = sheet(`<h2>Play ${C[card].name}?</h2><div class="cardrow">${cardHTML(card)}</div>
+      ${needsT ? (targets.length ? `<div class="step">Step 1 · ${card === 5 ? 'Choose any player' : 'Choose a player'}</div>
+        <div class="chips">${targets.map((id) => `<button class="chip ${ui.target === id ? 'on' : ''}" data-t="${esc(id)}">${id === myId ? 'Myself' : esc(nameOf(id))}</button>`).join('')}</div>
+        ${v.players.some((p) => p.id !== myId && v.prot[p.id] && !v.out[p.id]) ? '<div class="center muted" style="font-size:13px">🛡 Players protected by a Handmaid can\'t be picked.</div>' : ''}`
+        : `<p class="center muted">Nobody can be picked right now (everyone else is out or protected), so this card does nothing.</p>`) : ''}
+      ${card === 1 && ui.target ? `<div class="step">Step 2 · Guess their card</div><div class="chips">${[0, 2, 3, 4, 5, 6, 7, 8, 9].map((g) => `<button class="chip ${ui.guess === g ? 'on' : ''}" data-g="${g}" ${left[g] <= 0 ? 'style="opacity:.45"' : ''}>${g} · ${C[g].name}<small>${Math.max(0, left[g])} hidden</small></button>`).join('')}</div>` : ''}
+      <div class="what">${plainEffect(v, card, ui.target, ui.guess)}</div>
+      <div class="btnrow"><button class="ghost" id="cx">Back</button><button id="go" ${ready ? '' : 'disabled'}>${ready ? 'Play ' + C[card].name : needsT && !ui.target ? 'Choose a player' : 'Guess a card'}</button></div>`);
+    ui.sheet = 'play';
+    s.querySelectorAll('[data-t]').forEach((b) => (b.onclick = () => { ui.target = b.dataset.t; draw(); }));
+    s.querySelectorAll('[data-g]').forEach((b) => (b.onclick = () => { ui.guess = +b.dataset.g; draw(); }));
+    s.querySelector('#cx').onclick = () => { closeSheet(); ui.sel = null; render(); };
+    s.querySelector('#go').onclick = () => {
+      if (card === 9 && !confirm('Playing the Princess knocks you out of the round. Play it anyway?')) return;
+      if (card === 5 && ui.target === myId && v.hands[myId].includes(9) && !confirm('You would throw away your Princess and be out. Do it anyway?')) return;
+      closeSheet(); send({ t: 'play', card, target: ui.target, guess: ui.guess }); ui.sel = null;
+    };
+  };
+  draw();
+}
+function showTips(force) {
+  if (!force && LS.get('ll_tips_seen')) return false;
+  LS.set('ll_tips_seen', 1);
+  const s = sheet(`<h2>How a turn works</h2>
+    <div class="tip"><b>1</b><div>You always hold <b>1 card</b>. When it's your turn you draw a second one.</div></div>
+    <div class="tip"><b>2</b><div><b>Tap one card to play it</b> and follow the steps. You keep the other card — higher numbers are stronger.</div></div>
+    <div class="tip"><b>3</b><div>Win the round by being <b>the last player left</b>, or holding <b>the highest card</b> when the deck runs out. Each win gives a ♥.</div></div>
+    <div class="tip"><b>?</b><div>Everyone gets a <b>reference card</b> at the bottom of the screen (or tap 📜). It explains every card's power and how many are still hidden.</div></div>
+    <div class="btnrow"><button id="ok">Let's play</button></div>`, { mid: true, dismiss: false });
+  ui.sheet = 'tips';
+  s.querySelector('#ok').onclick = () => { closeSheet(); render(); showReveals(); };
+  return true;
+}
+
+function chancSheet(v) {
+  const hand = v.hands[myId], drew = hand.length - 1;
+  if (ui.keep == null || ui.keep >= hand.length) { ui.keep = null; ui.swap = false; }
+  const draw = () => {
+    const chosen = ui.keep != null;
+    const rest = hand.map((_, i) => i).filter((i) => i !== ui.keep);
+    const back = ui.swap ? rest.slice().reverse() : rest; // back[0] = drawn sooner, back[last] = very bottom
+    const nm = (i) => C[hand[i]].name;
+    const slots = hand.map((c, i) => {
+      const keep = ui.keep === i, ret = chosen && !keep;
+      return `<div class="cslot ${keep ? 'keep' : ''} ${ret ? 'ret' : ''}" data-k="${i}"><div class="ctag ${i > 0 ? 'new' : ''}">${i === 0 ? 'yours' : 'new'}</div>
+        ${cardHTML(c, { cls: 'small' })}<div class="cres">${keep ? '✓ KEEP' : ret ? '↓ return' : 'tap to keep'}</div></div>`;
+    }).join('');
+    const s = sheet(`<h2>Chancellor</h2>
+      <div class="what" style="margin-top:4px">${chosen ? `You keep <b>${nm(ui.keep)}</b>. The other ${back.length === 1 ? 'card goes' : back.length + ' go'} face down under the deck.` : `You drew <b>${drew} new card${drew > 1 ? 's' : ''}</b> and now hold ${hand.length}.<br><b>Tap the one card you want to keep.</b>`}</div>
+      <div class="crow">${slots}</div>
+      ${chosen && back.length > 1 ? `<div class="under"><div class="cinzel" style="font-size:13px;color:var(--gold2)">Order under the deck <span class="muted" style="font-family:'Cormorant Garamond'">(only matters if the deck runs low)</span></div>
+        <div class="urow"><div><span class="mini" style="background:${COLORS[hand[back[0]]][0]}">${hand[back[0]]}</span> ${nm(back[0])}<small>drawn sooner</small></div>
+        <button class="ghost chip" id="sw" aria-label="Swap order">⇄</button>
+        <div><span class="mini" style="background:${COLORS[hand[back[1]]][0]}">${hand[back[1]]}</span> ${nm(back[1])}<small>very bottom</small></div></div></div>` : ''}
+      <div class="btnrow"><button id="ok" ${chosen ? '' : 'disabled'}>${chosen ? `Keep ${nm(ui.keep)}` : 'Tap a card to keep'}</button></div>`, { dismiss: false });
+    ui.sheet = 'chanc';
+    s.querySelectorAll('[data-k]').forEach((b) => (b.onclick = () => { ui.keep = +b.dataset.k; ui.swap = false; draw(); }));
+    s.querySelector('#sw')?.addEventListener('click', () => { ui.swap = !ui.swap; draw(); });
+    s.querySelector('#ok').onclick = () => {
+      const kept = nm(ui.keep), gone = back.map(nm).join(' and ');
+      closeSheet(); send({ t: 'chancellor', keep: ui.keep, bottom: back }); ui.keep = null;
+      toast(`You kept ${kept}. ${gone} went under the deck.`, 3500);
+    };
+  };
+  draw();
+}
+
+function renderRoundEnd(v) {
+  if (ui.sheet && ui.sheet !== 'round') return;
+  const rr = v.roundResult; if (!rr) return;
+  const isHost = v.host === myId, over = v.phase === 'gameOver';
+  const goal = v.goal || E.TOKENS_TO_WIN[v.players.length];
+  const rows = v.players.map((p) => {
+    const won = rr.winners.includes(p.id), h = rr.hands[p.id] || [];
+    return `<div class="res">${h.length ? cardHTML(h[0], { cls: 'small' }) : '<div style="width:52px" class="center muted">out</div>'}
+      <div class="who"><div class="${won ? 'win' : ''}">${esc(p.name)}${p.id === myId ? ' (you)' : ''} ${won ? '🏆' : ''}${rr.spy === p.id ? ' 🕵️+1' : ''}</div><div class="hearts">${hearts(p.tokens, goal)}</div></div></div>`;
+  }).join('');
+  const champs = (v.gameWinners || []).map((id) => esc(nameOf(id))).join(' & ');
+  const html = `<h2>${over ? '👑 ' + champs + ' wins the game!' : 'Round ' + v.round + ' over'}</h2>
+    <p class="center muted">${rr.reason === 'last' ? 'Last suitor standing.' : 'The deck ran out — highest card wins.'}${rr.aside != null ? ` The hidden card was <b>${C[rr.aside].name}</b>.` : ''}</p>${rows}
+    <div class="btnrow">${isHost ? `<button id="nx">${over ? 'New game' : 'Deal next round'}</button>` : `<div class="status" style="flex:1">Waiting for ${esc(nameOf(v.host))} to ${over ? 'start a new game' : 'deal'}…</div>`}</div>`;
+  const s = sheet(html, { mid: true, dismiss: false }); ui.sheet = 'round';
+  s.querySelector('#nx')?.addEventListener('click', () => { closeSheet(); send({ t: over ? 'again' : 'next' }); });
+}
+
+function showPlayer(pid) {
+  const v = net.view, p = v.players.find((x) => x.id === pid); if (!p) return;
+  const d = v.discards[pid] || [];
+  const s = sheet(`<h2>${esc(p.name)}</h2><p class="center muted">${p.tokens} favor token${p.tokens === 1 ? '' : 's'} · ${v.out[pid] ? 'out of the round' : v.prot[pid] ? 'protected by Handmaid' : 'in the round'}</p>
+    <div class="center cinzel" style="color:var(--gold2)">Played this round</div><div class="cardrow" style="flex-wrap:wrap">${d.length ? d.map((c) => cardHTML(c, { cls: 'small' })).join('') : '<span class="muted">nothing yet</span>'}</div>
+    ${v.host === myId && pid !== myId && !v.left[pid] ? `<button class="ghost" id="kick" style="width:100%;margin-top:8px">Remove ${esc(p.name)} from the game</button>` : ''}<div class="btnrow"><button id="cl">Close</button></div>`);
+  ui.sheet = 'info';
+  s.querySelector('#cl').onclick = () => { closeSheet(); render(); };
+  s.querySelector('#kick')?.addEventListener('click', () => { if (confirm(`Remove ${p.name}? Their hand is discarded and they leave the game.`)) { closeSheet(); send({ t: 'kick', id: pid }); } });
+}
+
+function showMenu() {
+  const v = net.view, left = unseen(v);
+  const s = sheet(`<h2>Card tracker</h2><p class="center muted" style="margin-top:0">Cards not yet seen by you (in deck, hidden, or in other hands)</p>
+    <div class="chips">${Object.keys(C).map((k) => `<span class="chip">${k} · ${C[k].name}<small>${left[k]} of ${C[k].count}</small></span>`).join('')}</div>
+    <div class="btnrow"><button class="ghost" id="r">Rules</button><button class="ghost" id="tp">How a turn works</button></div><div class="btnrow"><button class="ghost" id="hs">History</button><button class="ghost" id="inv">Invite link</button></div>
+    <div class="btnrow"><button class="ghost" id="lv">${v.host === myId ? 'Close table' : 'Leave game'}</button><button id="cl">Back to game</button></div>`);
+  ui.sheet = 'menu';
+  s.querySelector('#cl').onclick = () => { closeSheet(); render(); };
+  s.querySelector('#r').onclick = showRules;
+  s.querySelector('#tp').onclick = () => showTips(true);
+  s.querySelector('#hs').onclick = showHistory;
+  s.querySelector('#inv').onclick = async () => { const link = location.origin + location.pathname + '?' + keepParams({ room: net.code }); try { await navigator.clipboard.writeText(link); toast('Invite link copied'); } catch { prompt('Copy this link', link); } };
+  s.querySelector('#lv').onclick = () => {
+    if (v.host === myId) { if (!confirm('Close the table for everyone?')) return; closeTable(); setTimeout(goHome, 600); }
+    else { if (!confirm('Leave this game? You will be out for the rest of it.')) return; send({ t: 'leave' }); setTimeout(goHome, 300); }
+  };
+}
+
+function showRules() {
+  const s = sheet(`<div class="rules"><h2>How to play</h2>
+  <p>The Princess is seeking a confidant. Get your letter to her by being the <b>last suitor standing</b>, or by holding the <b>highest card</b> when the deck runs out. Each round win earns a favor token ♥.</p>
+  <p><b>Setup:</b> one card is hidden face down each round (with 2 players, 3 more are set aside face up). Everyone gets 1 card.</p>
+  <p><b>Your turn:</b> draw a card, then play one of your two cards and do what it says. Handmaid-protected players can't be chosen; if nobody can be chosen the card has no effect (a Prince must then choose yourself).</p>
+  <p><b>Round end:</b> ties for highest card all win. A lone surviving Spy earns a bonus ♥. The round winner starts the next round.</p>
+  <p><b>Winning:</b> 2 players 6♥ · 3 players 5♥ · 4 players 4♥ · 5–6 players 3♥.</p>
+  ${Object.keys(C).reverse().map((k) => `<div class="rc">${cardHTML(+k, { cls: 'small' })}<div><b class="cinzel">${k} · ${C[k].name}</b> <span class="muted">×${C[k].count}</span><br>${C[k].text}</div></div>`).join('')}</div>
+  <div class="btnrow"><button id="cl">Close</button></div>`);
+  ui.sheet = 'rules';
+  s.querySelector('#cl').onclick = () => { closeSheet(); render(); };
+}
+
+// boot
+const code0 = (qs.get('room') || '').toUpperCase();
+if (code0 && myName) begin(code0); else render();
+window.__ll = { net, E, send, myId };
+})();
+</script>
+</body>
+</html>
