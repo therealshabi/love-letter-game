@@ -174,7 +174,9 @@ input::placeholder{color:#c9a9a0}
 .seat.can{border-color:#fff;box-shadow:0 0 0 3px var(--pc);animation:pulse 1.2s infinite}.seat.tgt,.me.tgt{box-shadow:0 0 0 4px #fff!important;animation:none}
 @keyframes pulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--pc) 35%,transparent)}}
 .shead{display:flex;align-items:center;gap:4px}.sname{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.1}
-.sname .ell{font:700 12.5px Cinzel;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.sname .ell small{font:600 9px Cinzel;opacity:.7}.sline{display:flex;align-items:center;gap:4px}.sline .backmini{width:11px;height:15px;margin:0 0 0 auto}.sline .cpu{font:600 9px Cinzel;opacity:.7}.sline .dot{width:7px;height:7px}.sname .hearts{font-size:10px;margin:0}
+.sname .ell{font:700 14px Cinzel;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.sname{align-items:flex-start!important;text-align:left}.sname .ell{max-width:100%}.sline{display:flex;align-items:center;gap:4px;margin-top:3px;white-space:nowrap;flex-wrap:nowrap}.tag{font:700 8.5px Cinzel;letter-spacing:.04em;padding:1px 4px;border-radius:6px;background:rgba(255,255,255,.1);color:var(--muted)}.tag.off{background:rgba(255,120,120,.18);color:#ffb3b3}.tok{white-space:nowrap;font:700 12px Cinzel;color:rgba(255,255,255,.45)}.tok small{font-size:9px;opacity:.8}.tok.has{color:#ff8a9c}
+.shead{gap:7px!important}.seat .av{width:30px;height:30px;font-size:15px;margin:0}
+.played.empty{border:1px dashed rgba(255,255,255,.14);border-radius:8px;min-height:28px;justify-content:center}.played .none{font-size:11px;opacity:.7}
 .sstat{display:flex;gap:3px;align-items:center;flex-wrap:wrap;margin:3px 0 1px}.played{margin-top:4px}.badge.bot{background:rgba(255,255,255,.08);font-size:10px}
 .played{display:flex;flex-wrap:wrap;gap:3px;align-items:center}.played .none{font-size:11px;color:var(--muted)}
 .played.mine{margin-top:8px;gap:4px}.played.mine .muted{font-size:13px;margin-right:4px}
@@ -652,9 +654,9 @@ function seatHTML(v, p, known, aim) {
   const k = known[p.id];
   return `<div class="seat ${turn ? 'turn' : ''} ${out ? 'out' : ''} ${can ? 'can' : ''} ${dim ? 'dim' : ''} ${ui.target === p.id ? 'tgt' : ''}" style="--pc:${pcolor(v, p.id)}" data-p="${esc(p.id)}" ${can ? `data-t="${esc(p.id)}"` : ''}>
     <div class="shead">${avatar(v, p.id)}<div class="sname"><span class="ell" title="${esc(p.name)}">${esc(p.name.split(' ')[0])}</span>
-      <span class="sline"><span class="hearts">${hearts(p.tokens, goal)}</span>${dot(p.id)}${p.bot ? '<small class="cpu">CPU</small>' : ''}${!out ? '<span class="backmini" title="holding 1 card"></span>' : ''}</span></div></div>
+      <span class="sline">${p.bot ? '<span class="tag">CPU</span>' : !net.on[p.id] && !out ? '<span class="tag off">offline</span>' : ''}<span class="tok ${p.tokens ? 'has' : ''}" title="Tokens of affection: ${p.tokens} of ${goal} needed to win">♥ ${p.tokens}<small>/${goal}</small></span></span></div></div>
     ${turn || out || prot ? `<div class="sstat">${turn ? `<span class="badge t">${p.bot ? 'playing…' : 'their turn'}</span>` : out ? `<span class="badge">${v.left[p.id] ? 'left' : 'out'}</span>` : '<span class="badge sh">🛡 safe</span>'}</div>` : ''}
-    <div class="played">${(v.discards[p.id] || []).map((c) => faceHTML(c)).join('') || '<span class="none">no cards played</span>'}</div>
+    <div class="played ${(v.discards[p.id] || []).length ? '' : 'empty'}">${(v.discards[p.id] || []).map((c) => faceHTML(c)).join('') || '<span class="none">nothing played yet</span>'}</div>
     ${k && !out ? `<div class="saw" data-guide="saw">👁 You saw: <b>${C[k.card].name}</b></div>` : ''}
     ${can ? `<div class="aimhint">tap to pick</div>` : ''}</div>`;
 }
