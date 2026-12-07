@@ -473,7 +473,7 @@ function receive(v, on) {
   if (prev && v.phase === 'play' && v.turn === myId && (prev.turn !== myId || prev.round !== v.round)) { navigator.vibrate?.(120); }
   if (v.phase === 'play' && v.turn === myId && v.stage === 'play' && (!prev || prev.turn !== myId || prev.round !== v.round)) for (const c of new Set(v.hands[myId] || [])) bump('ll_seenhand', c);
   if (prev && v.last && (!prev.last || prev.last.n !== v.last.n)) bump('ll_seenplay', v.last.card);
-  if (prev && prev.phase === 'play' && v.phase === 'play' && !prev.out[myId] && v.out[myId] && v.round === prev.round) ui.knocked = v.last;
+  if (prev && prev.phase === 'play' && v.phase === 'play' && !prev.out[myId] && v.out[myId] && v.round === prev.round) ui.knocked = true;
   if (v.turn !== myId || v.stage !== 'play') { ui.sel = null; }
   render();
   showReveals();
@@ -486,8 +486,11 @@ function showReveals() {
   if (v.phase !== 'play') { const mx = Math.max(seen, ...v.reveals.map((x) => x.n)); if (mx > seen) LS.set(key, mx); return; }
   const r = v.reveals.find((x) => x.n > seen && x.round === v.round);
   if (!r) {
-    if (ui.knocked && v.phase === 'play') { const L = ui.knocked; ui.knocked = null;
-      const s = sheet(`<h2>You're out of this round</h2><div class="cardrow">${cardHTML(L.card, { cls: 'small' })}</div><div class="what">${L.lines.map(esc).join('<br>')}</div><p class="center muted">Watch the others finish — you're back in next round.</p><div class="btnrow"><button id="okr">OK</button></div>`, { mid: true });
+    if (ui.knocked && v.phase === 'play') { ui.knocked = null;
+      /* the play that knocked me out, not just the latest one (others may have played since) */
+      const me = nameOf(myId) + ' is out of the round';
+      const L = [...(v.history || [])].reverse().find((h) => h.lines.some((t) => t.includes(me))) || v.last;
+      const s = sheet(`<h2>You're out of this round</h2><div class="cardrow">${cardHTML(L.card, { cls: 'small' })}</div><div class="what" style="font-size:17px">${announceText(v, L)}</div><div class="what muted" style="font-size:14px">${L.lines.map(esc).join('<br>')}</div><p class="center muted">Watch the others finish — you're back in next round.</p><div class="btnrow"><button id="okr">OK</button></div>`, { mid: true });
       ui.sheet = 'reveal'; s.querySelector('#okr').onclick = () => { closeSheet(); render(); }; }
     return;
   }
@@ -573,7 +576,7 @@ function renderLobby(v) {
     <div class="panel"><h3 style="margin:0 0 6px;color:var(--gold2)">Suitors at the table (${v.players.length}/6)</h3><ul class="plist">
     ${v.players.map((p) => `<li>${avatar(v, p.id)}<span class="dot ${net.on[p.id] ? '' : 'off'}"></span><span>${esc(p.name)}${p.id === v.host ? ' <span class="badge">host</span>' : ''}${p.id === myId ? ' <span class="badge">you</span>' : ''}${p.bot ? ' <span class="badge">🤖 CPU</span>' : ''}</span>
       ${isHost && p.id !== myId ? `<button class="ghost x" data-kick="${esc(p.id)}">Remove</button>` : ''}</li>`).join('')}</ul></div>
-    ${isHost ? `${v.players.length < 6 ? '<button class="ghost" id="addbot">＋ Add CPU player</button>' : ''}<button id="start">${v.players.length < 2 ? 'Play against a CPU' : 'Deal the cards'}</button><div class="status">${v.players.length < 2 ? 'Nobody else here yet — invite friends, add CPU players, or just start and a CPU will join you.' : `First to ${E.TOKENS_TO_WIN[v.players.length]} tokens wins. Keep this screen open — your phone is the table.`}</div>`
+    ${isHost ? `${v.players.length < 6 ? '<button class="ghost" id="addbot">＋ Add CPU player</button>' : ''}<button id="start">${v.players.filter((p) => !p.bot).length < 2 && v.players.length < 4 ? `Play with ${4 - v.players.length} CPU${4 - v.players.length > 1 ? 's' : ''}` : 'Deal the cards'}</button><div class="status">${v.players.length < 2 ? 'Nobody else here yet — invite friends, add CPU players, or just start and a CPU will join you.' : `First to ${E.TOKENS_TO_WIN[v.players.length]} tokens wins. Keep this screen open — your phone is the table.`}</div>`
       : `<div class="status">Waiting for ${esc(nameOf(v.host))} to deal…</div><button class="ghost" id="leave">Leave table</button>`}${refCardHTML(null)}</div>`;
   $app.querySelector('#share').onclick = async () => {
     const text = `Join my Love Letter table — code ${net.code}`;

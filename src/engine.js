@@ -189,7 +189,8 @@ const Engine = (() => {
       case 'start':
         if (!isHost) return { err: 'Only the host can start' };
         if (s.phase !== 'lobby') return { err: 'Already started' };
-        while (s.players.length < 2) addBot(s);
+        // alone with CPUs? make it a real table of 4. Friends together can play as few as 2.
+        while (s.players.length < (s.players.filter((p) => !p.bot).length < 2 ? 4 : 2)) addBot(s);
         s.players.forEach((p) => (p.tokens = 0));
         s.goal = TOKENS_TO_WIN[s.players.length];
         log(s, `Game on! First to ${s.goal} favor tokens wins.`);

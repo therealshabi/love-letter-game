@@ -26,6 +26,6 @@ for (let g = 0; g < 2000; g++) {
   if (s.gameWinners.includes('h')) wins.rand++; else wins.smart++;
 }
 // starting alone auto-adds a CPU
-let s = E.apply(E.create('h', 'H'), 'h', { t: 'start' }).state;
-assert(s.players.length === 2 && s.players[1].bot && s.phase === 'play');
+// starting alone fills the table to 4 with CPUs
+assert(s.players.length === 4 && s.players.slice(1).every((p) => p.bot) && s.phase === 'play');
 console.log({ games, wins, randomWinRateVsFairShare: (wins.rand / games).toFixed(3) });
