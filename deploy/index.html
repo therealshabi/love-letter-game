@@ -527,6 +527,34 @@ button{font-weight:800!important}
   .mehead .sname{flex:none!important;min-width:90px!important}
   .table.many .seat .sname{padding:3px 5px 4px!important}.table.many .hrt{font-size:9px!important}
 }
+/* portrait table: the oval fills the screen, opponents sit on its upper rim, your hand sits at the bottom */
+@media (orientation:portrait){
+  #app:has(.gmain){display:flex;flex-direction:column;height:100dvh;box-sizing:border-box}
+  #app:has(.gmain) .gmain{flex:1;min-height:0}
+  .gmain .table{flex:1 1 auto;min-height:250px;border-radius:50%!important;margin:4px 2px 12px;padding:0}
+  .gmain .seats{position:absolute;inset:0;display:block!important}
+  .gmain .seat,.gmain .table.many .seat{position:absolute;width:auto!important;flex:none;left:clamp(44px,var(--sx),calc(100% - 44px));top:calc(var(--sy) * .9 + 2%);transform:translate(-50%,0);z-index:2}
+  .gmain .seat .sstat{left:50%;transform:translateX(-50%);top:-10px;white-space:nowrap}
+  .gmain .tcenter{position:absolute;left:50%;top:66%;transform:translate(-50%,-50%);margin:0;gap:12px}
+  .gmain .table:before{left:14%;top:72%}.gmain .table:after{right:16%;top:76%}
+  /* 5+ players: even columns so plates can never collide, whatever the table height */
+  .gmain .table.many .seat{left:clamp(34px,var(--px),calc(100% - 34px));top:calc(var(--sy) * .8 + 1%)}
+  .gmain .table.many .seat .av.big{width:38px!important;height:38px!important}
+  .gmain .table.many .seat .sname{width:min(66px,calc(100vw / 5 - 12px))!important;max-width:none!important;padding:9px 3px 3px!important}
+  .gmain .table.many .seat .sname .ell{font-size:11.5px!important}
+  .gmain .turnbar{flex:none}.gmain .me{flex:none}
+  /* a chosen card's panel takes the hand's place (your seat stays tappable) instead of squeezing the table */
+  .gmain:has(.gside .act) .me .hand{display:none}
+  .gmain:has(.gside .act) .me{padding-bottom:4px!important}
+  .gmain .gside .act{position:static;flex:none;margin-top:6px;padding:8px 12px calc(8px + env(safe-area-inset-bottom))!important}
+  .gmain .gside .act .cinfo{background:none;padding:0;margin-bottom:2px}.gmain .gside .act .cinfo .pc{width:30px;height:42px}
+  .gmain .gside .act .btnrow button#go{padding:10px!important}
+}
+@media (orientation:portrait) and (max-height:700px){
+  .gmain .hand .card{width:min(27vw,17vh,118px)!important}
+  .gmain .table{min-height:220px;margin-bottom:8px}
+  .gmain .tcenter{top:70%}
+}
 </style>
 </head>
 <body>
@@ -1051,7 +1079,7 @@ function heartsHTML(n, goal) {
 function seatPos(i, n) { // opponents around the top of the oval, left to right
   const ext = n === 1 ? 0 : n === 2 ? 0.15 : 0.42; // round the rim, down to the sides
   const a = Math.PI + ext - (i + 1) * (Math.PI + 2 * ext) / (n + 1);
-  return `--sx:${(50 + 47 * Math.cos(a)).toFixed(1)}%;--sy:${(54 - 44 * Math.sin(a)).toFixed(1)}%;--side:${Math.cos(a) > 0.35 ? 1 : 0}`;
+  return `--sx:${(50 + 47 * Math.cos(a)).toFixed(1)}%;--sy:${(54 - 44 * Math.sin(a)).toFixed(1)}%;--side:${Math.cos(a) > 0.35 ? 1 : 0};--px:${((i + 0.5) * 100 / n).toFixed(1)}%`;
 }
 function seatHTML(v, p, known, aim, pos = '') {
   const goal = v.goal || E.TOKENS_TO_WIN[v.players.length];
