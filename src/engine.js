@@ -24,8 +24,9 @@ const Engine = (() => {
   }
   function fullDeck() { const d = []; for (const k in CARDS) for (let i = 0; i < CARDS[k].count; i++) d.push(+k); return d; }
 
-  function create(hostId, hostName) {
-    return { phase: 'lobby', host: hostId, players: [{ id: hostId, name: hostName, tokens: 0 }], round: 0, seq: 0, log: [], reveals: [],
+  const okAv = (a) => (Number.isInteger(a) && a >= 0 && a < 8 ? a : null); // portrait picked by the player, or null = initial only
+  function create(hostId, hostName, av) {
+    return { phase: 'lobby', host: hostId, players: [{ id: hostId, name: hostName, tokens: 0, av: okAv(av) }], round: 0, seq: 0, log: [], reveals: [],
       deck: [], aside: null, faceUp: [], hands: {}, discards: {}, out: {}, prot: {}, turn: null, stage: null, lastWinners: [], roundResult: null, gameWinners: [], left: {} };
   }
   function log(s, text) { s.seq++; s.log.push({ n: s.seq, text }); if (s.log.length > 60) s.log.shift(); }
@@ -33,20 +34,25 @@ const Engine = (() => {
 
   const alive = (s) => s.players.filter((p) => !s.out[p.id]).map((p) => p.id);
 
-  function addPlayer(s, id, name) {
-    if (s.players.find((p) => p.id === id)) { s.players.find((p) => p.id === id).name = name; return { ok: true }; }
+  function addPlayer(s, id, name, av) {
+    const was = s.players.find((p) => p.id === id);
+    if (was) { was.name = name; if (av !== undefined) was.av = okAv(av); return { ok: true }; }
     if (s.phase !== 'lobby') return { ok: false, err: 'Game already started' };
     if (s.players.length >= 6) return { ok: false, err: 'Table is full (6 players)' };
-    s.players.push({ id, name, tokens: 0 }); log(s, `${name} joined the table.`);
+    s.players.push({ id, name, tokens: 0, av: okAv(av) }); log(s, `${name} joined the table.`);
     return { ok: true };
   }
 
   const BOT_NAMES = ['Raja Vikram', 'Rani Padmavati', 'Nawab Asif', 'Rajkumari Meera', 'Kunwar Arjun', 'Begum Noor', 'Thakur Ranveer', 'Diwan Harish'];
+  // portraits art/a0..a7: women 0,2,5,7 · men 1,3,4,6 — CPUs get one that matches their name
+  const BOT_WOMEN = new Set(['Rani Padmavati', 'Rajkumari Meera', 'Begum Noor']);
   function addBot(s) {
     const used = new Set(s.players.map((p) => p.name));
     const name = BOT_NAMES.find((n) => !used.has(n)) || 'CPU ' + s.players.length;
     let id; do { id = 'cpu-' + Math.random().toString(36).slice(2, 8); } while (s.players.find((p) => p.id === id));
-    s.players.push({ id, name, tokens: 0, bot: true }); log(s, `${name} (CPU) joined the table.`);
+    const taken = new Set(s.players.map((p) => p.av)), pool = BOT_WOMEN.has(name) ? [0, 2, 5, 7] : [1, 3, 4, 6];
+    const av = pool.find((a) => !taken.has(a)); // none left: plain initial
+    s.players.push({ id, name, tokens: 0, bot: true, av: av ?? null }); log(s, `${name} (CPU) joined the table.`);
   }
 
   // ---------- CPU player: decides only from what its own view shows ----------

@@ -447,6 +447,15 @@ body:before{display:none}
   .gmain:has(.gside .act) .gside .turnbar{display:none}
 }
 .hand .hint{display:none!important}
+
+/* portrait picker on the home screen */
+.avpick{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:8px 0 2px}
+.avopt{width:31px;height:31px;padding:0!important;border-radius:50%!important;overflow:hidden;background:var(--pill)!important;box-shadow:0 0 0 2px rgba(255,255,255,.25)!important;flex:none}
+.avopt img{width:100%;height:100%;object-fit:cover;display:block}
+.avopt .ini{font:700 14px Cinzel;color:#fff}
+.avopt.on{box-shadow:0 0 0 3px var(--gold),0 0 12px rgba(240,182,74,.7)!important}
+/* a true ellipse */
+@media (orientation:landscape) and (max-height:600px){ .table{border-radius:50%!important} }
 </style>
 </head>
 <body>
@@ -465,6 +474,7 @@ const LS = { get: (k, d) => { try { const v = localStorage.getItem(k); return v 
 const qs = new URLSearchParams(location.search);
 let myId = LS.get('ll_pid'); if (!myId) { myId = 'u' + Math.random().toString(36).slice(2, 10); LS.set('ll_pid', myId); }
 let myName = LS.get('ll_name', '');
+let myAv = LS.get('ll_av', null); // chosen portrait 0..7, or null for a plain initial
 
 /* ---------------- card art (original) ---------------- */
 const COLORS = { 0: ['#3c3f58', '#1c1e2e'], 1: ['#7a5230', '#3f2a17'], 2: ['#4a6b8a', '#223548'], 3: ['#5c3a6e', '#2c1b36'], 4: ['#b6577a', '#6a2840'],
@@ -485,7 +495,7 @@ const ART = {
 const sealSVG = `<svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" fill="#b8323f"/><circle cx="40" cy="40" r="34" fill="none" stroke="#7d1724" stroke-width="5" stroke-dasharray="6 4"/><circle cx="40" cy="40" r="24" fill="#a22a37" stroke="#e7a0a6" stroke-opacity=".35"/><path d="M40 55c-8-7-15-11-15-19 0-6 7-9 11-4l4 4 4-4c4-5 11-2 11 4 0 8-7 12-15 19z" fill="#f3dc9c"/></svg>`;
 const ARTMAP = null/*ART*/;
 const artSrc = (k) => (ARTMAP ? ARTMAP[k] : `art/${k}.webp`);
-const avIdx = (v, id) => { const i = v.players.findIndex((x) => x.id === id); return (i < 0 ? 0 : i) % 8; };
+
 const ICON = {
   book: '<svg viewBox="0 0 24 24" class="ic"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5C4.7 19 4 18.3 4 17.5z"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v15h5.5c.8 0 1.5-.7 1.5-1.5z"/></svg>',
   on: '<svg viewBox="0 0 24 24" class="ic"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
@@ -576,8 +586,8 @@ function updConn() {
 async function hostStart(code, resumeState) {
   if (!secureOK()) return;
   net.role = 'host'; net.code = code;
-  net.state = resumeState || E.create(myId, myName);
-  if (resumeState) E.addPlayer(net.state, myId, myName);
+  net.state = resumeState || E.create(myId, myName, myAv);
+  if (resumeState) E.addPlayer(net.state, myId, myName, myAv);
   net.bind = LS.get('ll2_bind_' + code, {});
   net.myKP = await loadKP('ll2_hk_' + code);
   history.replaceState(null, '', '?' + keepParams({ room: code }));
@@ -602,7 +612,7 @@ async function onHostRaw(m) {
 function onHostMsg(pid, m) {
   net.seen[pid] = Date.now();
   if (m.type === 'hello') {
-    const r = E.addPlayer(net.state, pid, String(m.name || 'Player').slice(0, 18));
+    const r = E.addPlayer(net.state, pid, String(m.name || 'Player').slice(0, 18), m.av ?? null);
     if (!r.ok) { sendTo(pid, { type: 'reject', msg: r.err }); return; }
     persist(); pushAll(); return;
   }
@@ -651,12 +661,12 @@ async function clientStart(code) {
   history.replaceState(null, '', '?' + keepParams({ room: code }));
   net.myKP = await loadKP('ll2_ck_' + code);
   render();
-  mqConnect([base() + 'hk', base() + 'p/' + myId], onClientRaw, () => { if (net.shared) sendHost({ type: 'hello', name: myName }); });
+  mqConnect([base() + 'hk', base() + 'p/' + myId], onClientRaw, () => { if (net.shared) sendHost({ type: 'hello', name: myName, av: myAv }); });
   net.timers.push(setInterval(() => clientTick(false), 2500));
 }
 function clientTick(force) {
   if (!net.shared) return;
-  if (!net.view || Date.now() - net.lastPong > 7000) sendHost({ type: 'hello', name: myName });
+  if (!net.view || Date.now() - net.lastPong > 7000) sendHost({ type: 'hello', name: myName, av: myAv });
   else sendHost({ type: 'ping', seq: net.view.seq });
   const p = net.pending; // resend an action the host hasn't confirmed (e.g. its phone was asleep)
   if (p && net.view && net.view.seq === p.seq && (force || Date.now() - p.t > 3000)) { p.t = Date.now(); sendHost({ type: 'act', a: p.a, aid: p.aid }); }
@@ -667,7 +677,7 @@ async function onClientRaw(topic, m) {
     if (!m || !m.pub || !m.pub.x) return;
     if (net.hostPub && net.hostPub.x === m.pub.x && net.hostPub.y === m.pub.y) return;
     net.hostPub = m.pub; net.shared = await sharedKey(net.myKP.priv, m.pub);
-    sendHost({ type: 'hello', name: myName }); updConn(); return;
+    sendHost({ type: 'hello', name: myName, av: myAv }); updConn(); return;
   }
   if (!net.shared || !m || !freshMid(m.mid)) return;
   let msg; try { msg = await unseal(net.shared, m); } catch { return; }
@@ -764,6 +774,7 @@ function renderHome() {
   $app.innerHTML = `<div class="col center"><div class="seal">${sealSVG}</div>
     <h1 class="title">Love Letter</h1><div class="sub">a friends' table · 2–6 suitors · play from anywhere</div>
     <div class="panel col"><input id="nm" maxlength="18" placeholder="Your name" value="${esc(myName)}" autocomplete="nickname">
+      <div class="avpick" role="radiogroup" aria-label="Your picture"><button class="avopt ${myAv == null ? 'on' : ''}" data-av="" aria-label="No picture, just my initial"><span class="ini">${esc((myName || '?').charAt(0).toUpperCase())}</span></button>${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<button class="avopt ${myAv === i ? 'on' : ''}" data-av="${i}" aria-label="Picture ${i + 1}"><img src="${artSrc('a' + i)}" alt=""></button>`).join('')}</div>
     ${code ? `<div class="muted">Joining table <b class="cinzel" style="color:var(--gold2)">${esc(code)}</b></div><button id="join1">Join table</button>` :
     `${isNew() ? '<button class="learn" id="learn">👋 New here? Learn to play <small>2-minute guided game, no reading needed</small></button>' : ''}<button id="create" ${isNew() ? 'class="ghost"' : ''}>Create a table</button><div class="muted">— or join one —</div><div class="row"><input id="code" maxlength="4" placeholder="CODE" style="text-transform:uppercase;letter-spacing:.3em;text-align:center"><button id="join" style="flex:none">Join</button></div>`}
     <div class="modepick" data-guide="mode"><div class="muted">How well do you know the game?</div><div class="chips">
@@ -774,6 +785,11 @@ function renderHome() {
   const nm = $app.querySelector('#nm');
   const need = () => { myName = nm.value.trim().slice(0, 18); if (!myName) { nm.focus(); toast('Enter your name first'); return false; } LS.set('ll_name', myName); return true; };
   $app.querySelector('#rules').onclick = showRules;
+  $app.querySelectorAll('[data-av]').forEach((b) => (b.onclick = () => {
+    myAv = b.dataset.av === '' ? null : +b.dataset.av; LS.set('ll_av', myAv);
+    $app.querySelectorAll('[data-av]').forEach((x) => x.classList.toggle('on', x === b));
+  }));
+  nm.addEventListener('input', () => { const i = $app.querySelector('.avopt .ini'); if (i) i.textContent = (nm.value.trim() || '?').charAt(0).toUpperCase(); });
   $app.querySelectorAll('[data-mode]').forEach((b) => (b.onclick = () => { myName = nm.value.trim().slice(0, 18); LS.set('ll_name', myName); LS.set('ll_mode', b.dataset.mode); renderHome(); }));
   $app.querySelector('#learn')?.addEventListener('click', async () => {
     if (!need()) return;
@@ -851,7 +867,7 @@ const PCOL = ['#e8a33d', '#3fb6a8', '#a08ae6', '#e66f82', '#7fbf55', '#5ea2e6'];
 const pcolor = (v, id) => PCOL[Math.max(0, v.players.findIndex((p) => p.id === id)) % PCOL.length];
 function avatar(v, id, cls = '') {
   const p = v.players.find((x) => x.id === id) || { name: '?' };
-  return `<span class="av ${cls}" style="--pc:${pcolor(v, id)}" aria-hidden="true">${esc((p.name || '?').trim().charAt(0).toUpperCase())}<img src="${artSrc('a' + avIdx(v, id))}" alt="" draggable="false"></span>`;
+  return `<span class="av ${cls}" style="--pc:${pcolor(v, id)}" aria-hidden="true">${esc((p.name || '?').trim().charAt(0).toUpperCase())}${Number.isInteger(p.av) ? `<img src="${artSrc('a' + p.av)}" alt="" draggable="false">` : ''}</span>`;
 }
 const who = (v, id) => id === myId ? 'You' : esc(nameOf(id));
 const mode = () => LS.get('ll_mode', 'new');
