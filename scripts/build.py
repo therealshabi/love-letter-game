@@ -35,6 +35,8 @@ def build_deploy():
     (ROOT / 'deploy').mkdir(exist_ok=True)
     (ROOT / 'deploy/index.html').write_text(h)
     (ROOT / 'deploy/engine.js').write_text(eng)
+    (ROOT / 'deploy/art').mkdir(exist_ok=True)
+    for f in sorted((ROOT / 'art').glob('*.webp')): (ROOT / 'deploy/art' / f.name).write_bytes(f.read_bytes())
 
 def build_standalone():
     mq = (NM / 'mqtt/dist/mqtt.min.js').read_text()
@@ -43,7 +45,9 @@ def build_standalone():
         f"@font-face{{font-family:'{n}';font-weight:{w};font-style:{st};font-display:swap;src:url(data:font/woff2;base64,"
         f"{base64.b64encode((NM / f'@fontsource/{p}/files/{p}-latin-{w}-{st}.woff2').read_bytes()).decode()}) format('woff2')}}"
         for n, p, w, st in FONTS)
-    out = src.replace('/*FONTS*/', css).replace('/*ENGINE*/', eng).replace('/*MQTT*/', mq)
+    import json
+    art = {f.stem: 'data:image/webp;base64,' + base64.b64encode(f.read_bytes()).decode() for f in sorted((ROOT / 'art').glob('*.webp'))}
+    out = src.replace('null/*ART*/', json.dumps(art)).replace('/*FONTS*/', css).replace('/*ENGINE*/', eng).replace('/*MQTT*/', mq)
     (ROOT / 'dist').mkdir(exist_ok=True)
     (ROOT / 'dist/love-letter.html').write_text(out)
 
