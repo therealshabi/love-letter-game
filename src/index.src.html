@@ -456,6 +456,77 @@ body:before{display:none}
 .avopt.on{box-shadow:0 0 0 3px var(--gold),0 0 12px rgba(240,182,74,.7)!important}
 /* a true ellipse */
 @media (orientation:landscape) and (max-height:600px){ .table{border-radius:50%!important} }
+
+/* ================= mockup pass: rim seats, name plates, friendly type ================= */
+:root{--felt:#f6e9f1;--felt2:#e6cfe3;--ui:'Nunito',system-ui,sans-serif}
+button,.turnbar,.tinfo b,.sname,.cinfo b,.act,.announce,.deck em,.prow,.toast,.sheet h2,.badge,.hrt{font-family:var(--ui)!important;text-transform:none!important;letter-spacing:0!important}
+button{font-weight:800!important}
+.turnbar,.tinfo b{font-weight:800!important}
+.sheet h2{font-weight:800}
+/* name plate attached to the portrait */
+.seat .shead{flex-direction:row!important;align-items:center;gap:0!important}
+.seat .av.big,.mehead .av.big{width:52px!important;height:52px!important;z-index:2;box-shadow:0 0 0 3px #fff,0 0 0 5px var(--pc),0 4px 10px rgba(40,10,60,.35)!important}
+.seat .sname,.mehead .sname{margin:0 0 0 -16px!important;padding:5px 12px 6px 22px!important;border-radius:0 16px 16px 0!important;min-width:84px!important;max-width:none!important;
+  align-items:flex-start!important;text-align:left!important;background:linear-gradient(180deg,#56357f,#3a1f5f)!important;border:0!important;box-shadow:0 4px 10px rgba(40,10,60,.35)}
+.seat .sname .ell,.mehead .sname .ell{font:800 14px var(--ui)!important;color:#fff;line-height:1.1}
+.seat .sline,.mehead .sline{justify-content:flex-start!important;margin-top:2px!important}
+.hrt{font-size:14px!important;gap:1px}
+.hrt i{-webkit-text-stroke:1.4px #ff9db1}
+.hrt i.on{color:#ff4d6d}
+.seat .sstat{position:absolute;left:-4px;top:-8px;margin:0;z-index:3}
+.seat .badge{font:800 10px var(--ui)!important;padding:2px 6px;border-radius:999px}
+.seat .played{justify-content:flex-start;padding-left:50px;margin-top:2px}
+.seat .played .pc{width:18px;height:25px}
+.seat.can .sname{box-shadow:0 0 0 2.5px var(--gold2),0 4px 10px rgba(40,10,60,.35)}
+.seat.tgt .sname{background:linear-gradient(180deg,var(--gold2),var(--gold))!important}.seat.tgt .sname .ell{color:var(--ink)}
+.seat.out .sname{background:#6d6377!important}
+/* deck with a label, like a real draw pile */
+.deck em{font:800 12.5px var(--ui);font-style:normal;color:var(--ink);background:rgba(255,255,255,.75);border-radius:999px;padding:2px 10px;margin-bottom:5px;white-space:nowrap;box-shadow:0 1px 4px rgba(60,20,80,.15)}
+.deck>span{display:none}
+.deck .card{width:62px!important}
+.lastplay .pc{width:50px;height:70px}
+/* petals on the felt */
+.table:before,.table:after{content:"";position:absolute;width:20px;height:12px;border-radius:50% 50% 50% 0;background:linear-gradient(135deg,#f08aa3,#d9557a);opacity:.8;z-index:1;pointer-events:none}
+.table:before{left:9%;top:58%;transform:rotate(-30deg)}.table:after{right:12%;top:62%;transform:rotate(40deg) scale(.8)}
+/* my seat */
+.mehead{display:flex;align-items:center}
+.mehead .av.big{width:60px!important;height:60px!important}
+/* the panel: what the card does, then one big button */
+.cinfo{background:rgba(255,255,255,.07);border-radius:14px;padding:8px}
+.cinfo b{font:800 17px var(--ui)!important;color:var(--gold2)}
+.act .actt{font:600 15px/1.35 var(--ui)!important}
+.act #cx{background:none!important;box-shadow:none!important;color:var(--muted)!important;font-size:14px!important;padding:6px!important;text-decoration:underline;order:2}
+.act #go{order:1}
+.act .btnrow{flex-direction:column;gap:2px}
+@media (orientation:landscape) and (max-height:600px){
+  .table{left:9%!important;right:9%!important;top:16px!important;bottom:20%!important}
+  .seat{left:var(--sx)!important;top:var(--sy)!important;transform:translate(calc(-26px - var(--side) * 60px),-50%)!important}
+  .seat .played{position:absolute;left:auto!important;right:auto;top:100%!important;flex-direction:row!important;padding-left:56px;margin:1px 0 0!important}
+  .tcenter{top:48%!important}
+  .gside .act{width:236px!important;padding:8px 10px!important}
+  .gside .act .cinfo{background:none;padding:0;margin-bottom:2px}.gside .act .cinfo .pc{width:30px;height:42px}
+  .gside .act .cinfo b{font-size:15px!important}
+  .gside .act .actt{font-size:13.5px!important;margin-bottom:4px}
+  .gside .act #go{padding:9px 10px!important;font-size:15px!important}.gside .act #cx{padding:2px!important;font-size:13px!important}
+  .table.many .seat .av.big{width:44px!important;height:44px!important}
+  .table.many .seat .sname{min-width:70px!important;padding:3px 9px 4px 20px!important}.table.many .seat .sname .ell{font-size:12.5px!important}
+  .table.many .seat .hrt{font-size:11px!important}
+  .me .mehead{position:absolute;left:0;bottom:4px;flex-direction:row}
+  .me .mehead .av.big{width:62px!important;height:62px!important}
+}
+@media (orientation:portrait){
+  .seat .shead{flex-direction:column!important}
+  .seat .sname{margin:-8px 0 0!important;padding:11px 10px 5px!important;border-radius:12px!important;align-items:center!important;text-align:center!important;min-width:0!important}
+  .seat .sline{justify-content:center!important}
+  .seat .played{padding-left:0;justify-content:center}
+  .seat .av.big{width:46px!important;height:46px!important}
+  .hrt{font-size:11px!important}
+  .deck .card{width:40px!important}.deck em{font-size:11px}
+  .lastplay .pc{width:40px;height:56px}
+  .mehead .av.big{width:44px!important;height:44px!important}
+  .mehead .sname{flex:none!important;min-width:90px!important}
+  .table.many .seat .sname{padding:3px 5px 4px!important}.table.many .hrt{font-size:9px!important}
+}
 </style>
 </head>
 <body>
@@ -976,13 +1047,12 @@ function actionHTML(v, hand) {
 }
 function heartsHTML(n, goal) {
   const t = `title="Tokens of affection: ${n} of ${goal} needed to win"`;
-  if (!n) return '';
-  return `<span class="hrt" ${t}>${n > 4 ? `<i class="on">♥</i>${n}` : '<i class="on">♥</i>'.repeat(n)}</span>`;
+  return `<span class="hrt" ${t}>${'<i class="on">♥</i>'.repeat(Math.min(n, goal))}${'<i>♥</i>'.repeat(Math.max(0, goal - n))}</span>`;
 }
 function seatPos(i, n) { // opponents around the top of the oval, left to right
-  const ext = n >= 4 ? 0.45 : 0; // bigger tables wrap further down the sides
+  const ext = n === 1 ? 0 : n === 2 ? 0.15 : 0.42; // round the rim, down to the sides
   const a = Math.PI + ext - (i + 1) * (Math.PI + 2 * ext) / (n + 1);
-  return `--sx:${(50 + (ext ? 46 : 44) * Math.cos(a)).toFixed(1)}%;--sy:${(56 - 50 * Math.sin(a)).toFixed(1)}%`;
+  return `--sx:${(50 + 47 * Math.cos(a)).toFixed(1)}%;--sy:${(54 - 44 * Math.sin(a)).toFixed(1)}%;--side:${Math.cos(a) > 0.35 ? 1 : 0}`;
 }
 function seatHTML(v, p, known, aim, pos = '') {
   const goal = v.goal || E.TOKENS_TO_WIN[v.players.length];
@@ -1018,12 +1088,12 @@ function renderGame(v) {
   <div class="gmid">
   <div class="table ${seatOrder(v).length >= 4 ? 'many' : ''}"><div class="felt"></div>
     <div class="seats">${seatOrder(v).map((p, i, a) => seatHTML(v, p, known, aim, seatPos(i, a.length))).join('')}</div>
-    <div class="tcenter"><div class="deck" title="Cards left in the deck"><div class="card back">${sealSVG}</div><span>${v.deckCount}</span></div>
+    <div class="tcenter"><div class="deck" title="Cards left in the deck"><em>Cards in deck: ${v.deckCount}</em><div class="card back">${sealSVG}</div><span>${v.deckCount}</span></div>
       ${v.faceUp.length ? `<div class="faceup" title="Removed face up this round"><span>face up</span>${v.faceUp.map((c) => faceHTML(c)).join('')}</div>` : ''}
       ${v.last && v.phase === 'play' ? `<div class="lastplay" style="--pc:${pcolor(v, v.last.by)}" title="Last card played">${faceHTML(v.last.card)}${avatar(v, v.last.by)}</div>` : ''}</div>
   </div>
   <div class="me ${myTurn ? 'turn' : ''} ${meAim ? 'can' : ''} ${ui.target === myId ? 'tgt' : ''}" id="meSeat" style="--pc:${pcolor(v, myId)}" ${meAim ? `data-t="${esc(myId)}"` : ''}>
-    <div class="row mehead">${me ? avatar(v, myId, 'big') : ''}<span class="cinzel">You${v.prot[myId] ? ' <span class="badge sh">🛡 safe</span>' : ''}</span>${meAim ? '<span class="aimhint">tap here to pick yourself</span>' : ''}${me ? `<span style="margin-left:auto">${heartsHTML(me.tokens, goal)}</span>` : ''}</div>
+    <div class="row mehead">${me ? avatar(v, myId, 'big') : ''}<div class="sname"><span class="ell">You${v.prot[myId] ? ' <span class="badge sh">🛡</span>' : ''}</span>${me ? `<span class="sline">${heartsHTML(me.tokens, goal)}</span>` : ''}</div>${meAim ? '<span class="aimhint">tap here to pick yourself</span>' : ''}</div>
     <div class="hand">${v.out[myId] ? '<div class="muted" style="padding:24px 0">Out for this round</div>' : hand.map((c, i) => `<div class="slot">${cardHTML(c, { cls: (ui.sel === i ? 'sel ' : '') + (forced && c !== 8 ? 'locked ' : '') + (!isNew() && ui.sel !== i ? 'notext' : ''), attr: `data-i="${i}"` })}${myTurn && v.stage === 'play' ? `<div class="hint ${forced && c !== 8 ? 'no' : ''}">${forced && c !== 8 ? 'must keep' : ui.sel === i ? 'tap again to cancel' : 'tap to play'}</div>` : ''}</div>`).join('')}</div>
     ${notes}
     ${(v.discards[myId] || []).length ? `<div class="played mine"><span class="muted">You played</span>${v.discards[myId].map((c) => faceHTML(c)).join('')}</div>` : ''}

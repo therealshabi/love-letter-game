@@ -18,7 +18,8 @@ MQTT_VER, FONT_VER = '5.17.0', '5.3.0'
 FONTS = [('Cinzel', 'cinzel', 600, 'normal'), ('Cinzel', 'cinzel', 800, 'normal'),
          ('Cormorant Garamond', 'cormorant-garamond', 500, 'normal'),
          ('Cormorant Garamond', 'cormorant-garamond', 700, 'normal'),
-         ('Cormorant Garamond', 'cormorant-garamond', 500, 'italic')]
+         ('Cormorant Garamond', 'cormorant-garamond', 500, 'italic'),
+         ('Nunito', 'nunito', 700, 'normal'), ('Nunito', 'nunito', 800, 'normal')]
 
 def build_deploy():
     mq = (NM / 'mqtt/dist/mqtt.min.js').read_bytes() if (NM / 'mqtt').exists() else None
