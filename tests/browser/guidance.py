@@ -4,12 +4,12 @@ Plays real games with taps on phone-sized screens and checks, at every step, for
   G1 BANNER      a banner says who is acting (and, for new players, what to do) — visible without scrolling
   G2 MY_TURN     on your turn, both of your cards fit on screen without scrolling
   G3 WAY_FORWARD every pop-up and the play bar has a usable button, or says exactly what's missing
-  G4 EXPLAINED   after every move, the centre names who played what, in that player's colour
+  G4 EXPLAINED   after every move, the centre shows the card just played with its player's portrait, in their colour
   G5 REFERENCE   the 📖 Cards quick look is always on screen and explains all 10 cards
   G6 GUIDE       "How a turn works" shows once per phone, and only once
   G7 READABLE    instructions are at least 14px
-  G8 HELPER      new players: "Compare my 2 cards" explains both choices
-  G9 TEACHING    new players get a note for every card the first time they hold it;
+  G8 HELPER      if a "Compare my 2 cards" helper is offered, it explains both choices
+  G9 TEACHING    new players: tapping a card explains, in the play panel, what it will do;
                  experienced players never see teaching notes
   G10 TAPS       experienced players finish a turn in at most 4 taps (card, player, guess, play)
   G11 WHO        every seat has its own colour, and its played cards match what that player played
@@ -42,10 +42,10 @@ async def top_checks(pg, where, mode):
       const vis = (e) => { if (!e) return false; const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= H + 1 && r.height > 0 };
       const b = document.querySelector('[data-guide=banner]'), cards = [...document.querySelectorAll('.hand .card')];
       const seats = [...document.querySelectorAll('.seat')].map(s => ({ id: s.dataset.p, pc: s.style.getPropertyValue('--pc'), played: s.querySelectorAll('.played .pc').length }));
-      const cav = document.querySelector('#cplay .cline .av');
+      const lp = document.querySelector('.lastplay'), cav = lp && lp.querySelector('.av');
       return { phase: v.phase, mine: v.turn === me && v.stage === 'play', sel: !!document.querySelector('.hand .card.sel'),
         bannerText: b ? b.innerText.trim() : '', bannerVisible: vis(b), bannerPx: b ? parseFloat(getComputedStyle(b).fontSize) : 0,
-        cardsVisible: cards.length > 0 && cards.every(vis), center: document.querySelector('#cplay')?.innerText || '', centerVisible: vis(document.querySelector('#cplay')),
+        cardsVisible: cards.length > 0 && cards.every(vis), centerVisible: vis(lp), actText: document.querySelector('.act .actt')?.innerText || '',
         centerColor: cav ? cav.style.getPropertyValue('--pc') : null, last: v.last, names: Object.fromEntries(v.players.map(p => [p.id, p.name])), me,
         seats, discards: Object.fromEntries(Object.entries(v.discards).map(([k, d]) => [k, d.length])), cardsBtn: vis(document.querySelector('[data-guide=reference]')),
         feedRows: document.querySelectorAll('#cplay .prow').length, histLen: (v.history || []).length, notes: [...document.querySelectorAll('[data-guide=note]')].map(n => n.innerText), hand: v.hands[me] } }""")
@@ -57,15 +57,14 @@ async def top_checks(pg, where, mode):
     if not r['cardsBtn']: fail('G5 REFERENCE', f'{where}: 📖 Cards button not visible')
     L = r['last']
     if L:
-        actor = 'You' if L['by'] == r['me'] else r['names'].get(L['by'], '#').split(' ')[0]
-        if actor not in r['center'] or not r['centerVisible']: fail('G4 EXPLAINED', f'{where}: centre does not name {actor!r}: {r["center"][:60]!r}')
+        if not r['centerVisible'] or not r['centerColor']: fail('G4 EXPLAINED', f'{where}: the card just played is not shown in the centre')
         seat_pc = next((s['pc'] for s in r['seats'] if s['id'] == L['by']), None)
         if seat_pc and r['centerColor'] and seat_pc.strip() != r['centerColor'].strip(): fail('G11 WHO', f'{where}: centre colour {r["centerColor"]} differs from seat colour {seat_pc}')
-    if r['feedRows'] != r['histLen']: fail('G12 FEED', f'{where}: table feed shows {r["feedRows"]} plays, round has {r["histLen"]}')
     pcs = [s['pc'] for s in r['seats']]
     if len(set(pcs)) != len(pcs): fail('G11 WHO', f'{where}: two seats share a colour {pcs}')
     for s in r['seats']:
         if s['played'] != r['discards'].get(s['id'], 0): fail('G11 WHO', f'{where}: seat shows {s["played"]} played cards, player has played {r["discards"].get(s["id"])}')
+    if mode == 'new' and r['sel'] and len(r['actText'].strip()) < 15: fail('G9 TEACHING', f'{where}: picked a card but the panel does not explain it ({r["actText"][:40]!r})')
     if mode == 'pro' and r['notes']: fail('G9 TEACHING', f'{where}: experienced player was shown teaching notes {r["notes"][:1]}')
     return r
 
@@ -88,6 +87,9 @@ async def play_turn(pg, where, mode, state):
     else:
         cards = pg.locator('.hand .card:not(.locked)'); await tap(cards.nth(rnd.randrange(await cards.count()))); taps += 1
     await asyncio.sleep(.25); await way_forward(pg, where + ' play bar')
+    if mode == 'new':
+        t = await pg.evaluate("() => document.querySelector('.act .actt')?.innerText || ''")
+        if len(t.strip()) < 15: fail('G9 TEACHING', f'{where}: picked a card but the panel does not explain it ({t[:40]!r})')
     for _ in range(3):
         if await pg.locator(TGT).count() and not await pg.locator('.tgt').count(): await tap(pg.locator(TGT).first); taps += 1; await way_forward(pg, where + ' target')
         if await pg.locator('[data-g]').count() and not await pg.locator('[data-g].on').count(): await tap(pg.locator('[data-g]').nth(rnd.randrange(9))); taps += 1; await way_forward(pg, where + ' guess')
@@ -127,12 +129,6 @@ async def run(b, mode, w, h, cpus):
         if await pg.locator('#nx').count(): await way_forward(pg, 'round end'); rounds += 1; await tap(pg.locator('#nx')); continue
         r = await top_checks(pg, f'{mode} {w}x{h} step {steps}', mode); steps += 1
         if r['phase'] == 'play' and r['mine'] and not r['sel']:
-            if mode == 'new':
-                for c in set(r['hand']):
-                    name = ['Spy', 'Guard', 'Priest', 'Baron', 'Handmaid', 'Prince', 'Chancellor', 'King', 'Countess', 'Princess'][c]
-                    if c not in taught:
-                        if not any(f'New card: {name}' in n for n in r['notes']): fail('G9 TEACHING', f'{w}x{h}: first time holding {name}, no note explained it')
-                        taught.add(c)
             await play_turn(pg, f'{mode} {w}x{h}', mode, state)
         await asyncio.sleep(.25)
     await ctx.close()

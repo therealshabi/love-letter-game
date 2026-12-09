@@ -411,7 +411,7 @@ body:before{display:none}
   .gfeed .flist{max-height:52px}.gfeed .fhead{margin-bottom:2px}
   .seat .played .pc{width:16px;height:22px}.seat .played .pc b{font-size:6px}
   .hand .card{width:min(31vw,23vh,132px)!important}
-  .lastplay{display:none}.deck .card{width:28px}.deck span{font-size:10px}.tcenter{margin-top:2px}
+  .deck .card{width:30px}.lastplay .pc{width:36px;height:50px}.deck span{font-size:10px}.tcenter{margin-top:2px}
   .seat .sname{margin-top:-8px;padding:2px 6px 3px}.seat .sline{margin-top:0}
   .turnbar button{padding:5px 10px;font-size:11.5px;margin-top:3px}
 }
@@ -422,6 +422,31 @@ body:before{display:none}
   .seat .sname{min-width:68px;padding:2px 7px 3px}
   .table.many .seat .av.big{width:36px!important;height:36px!important}.table.many .seat .sname{min-width:52px;max-width:64px;padding:1px 6px 2px}.table.many .seat .sname .ell{font-size:11px}.table.many .seat .tag{display:none}.table.many .seat .aimhint{display:none}.table.many .seat .hrt{font-size:9px}
 }
+
+/* ---------- minimal pass: hide everything that isn't needed right now ---------- */
+.gfeed{display:none}
+.turnbar{font:700 15px Cinzel;letter-spacing:.03em;padding:9px 18px;text-align:center}
+.turnbar.mine{font-size:16px}
+.turnbar .av{width:22px;height:22px;vertical-align:middle;margin-right:4px}
+.seat .sname{min-width:0!important}
+.cinfo span{opacity:.9}
+@media (orientation:landscape) and (max-height:600px){
+  .gmain{grid-template-columns:1fr!important;position:relative}
+  .gmid{grid-column:1}
+  .table{left:6%;right:6%}
+  .gside{display:contents}
+  .gside .turnbar{position:fixed;left:50%;transform:translateX(-50%);top:8px;z-index:6;
+    margin:0;max-width:44%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:999px;padding:6px 18px;font-size:14px}
+  #app:has(.gside .turnbar:not(.coach)) .tinfo b{visibility:hidden}
+  .gside .turnbar span{font-size:14px}
+  .gside .turnbar.coach{white-space:normal;left:auto;right:0;transform:none;bottom:0;width:250px;max-width:none;border-radius:18px;text-align:left}
+  .gside .act{position:absolute;right:0;bottom:0;width:250px;max-height:100%;overflow:auto;z-index:5}
+  .me .mehead{width:auto}
+  .tcenter{top:54%!important}
+  .gmain:has(.gside .act) .table{right:calc(250px + 2%)}
+  .gmain:has(.gside .act) .gside .turnbar{display:none}
+}
+.hand .hint{display:none!important}
 </style>
 </head>
 <body>
@@ -467,6 +492,7 @@ const ICON = {
   book: '<svg viewBox="0 0 24 24" class="ic"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5C4.7 19 4 18.3 4 17.5z"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v15h5.5c.8 0 1.5-.7 1.5-1.5z"/></svg>',
   on: '<svg viewBox="0 0 24 24" class="ic"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
   off: '<svg viewBox="0 0 24 24" class="ic"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>',
+  hist: '<svg viewBox="0 0 24 24" class="ic"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4.5v3.8h3.8"/><path d="M12 8v4.5l3 2"/></svg>',
   gear: '<svg viewBox="0 0 24 24" class="ic"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/><circle cx="12" cy="12" r="6.6"/></svg>',
 };
 function cardHTML(v, opts = {}) {
@@ -907,15 +933,15 @@ function bannerHTML(v, myTurn, forced) {
   const turnP = v.players.find((p) => p.id === v.turn), me = v.players.find((p) => p.id === myId);
   const nw = isNew();
   if (v.phase !== 'play') return '';
-  if (!me) return `<div class="turnbar" data-guide="banner">Watching<span>This game started before you joined.</span></div>`;
-  if (v.out[myId]) return `<div class="turnbar off" data-guide="banner">You're out this round${nw ? '<span>Watch the others — you\'re back in next round.</span>' : ''}</div>`;
-  if (myTurn && v.stage === 'chancellor') return `<div class="turnbar mine" data-guide="banner">Your turn: Chancellor<span>Keep one card, return the others.</span></div>`;
+  if (!me) return `<div class="turnbar" data-guide="banner">Watching this game</div>`;
+  if (v.out[myId]) return `<div class="turnbar off" data-guide="banner">You're out this round</div>`;
+  if (myTurn && v.stage === 'chancellor') return `<div class="turnbar mine" data-guide="banner">Keep 1 card, return 2</div>`;
   if (myTurn) {
-    if (forced) return `<div class="turnbar mine" data-guide="banner">Your turn<span>You must play the Countess — it can't stay with a King or Prince.</span></div>`;
+    if (forced) return `<div class="turnbar mine" data-guide="banner">Your turn · you must play the Countess</div>`;
     if (ui.sel != null) return '';
-    return `<div class="turnbar mine" data-guide="banner">Your turn${nw ? `<span>Tap a card to play it. You keep the other one.</span><button class="helpbtn" id="help">Not sure which? Compare my 2 cards</button>` : '<span>Tap a card to play it.</span>'}</div>`;
+    return `<div class="turnbar mine" data-guide="banner">Your turn · tap a card</div>`;
   }
-  return `<div class="turnbar" data-guide="banner">${avatar(v, v.turn)} ${esc(nameOf(v.turn))}${turnP?.bot ? ' (CPU)' : ''} is playing${nw ? '<span>Nothing for you to do right now — your turn is coming.</span>' : ''}</div>`;
+  return `<div class="turnbar" data-guide="banner">${avatar(v, v.turn)} ${esc(nameOf(v.turn).split(' ')[0])} is playing…</div>`;
 }
 function actionHTML(v, hand) {
   if (ui.sel == null) return '';
@@ -930,12 +956,12 @@ function actionHTML(v, hand) {
   if (needsT && !targets.length) prompt = `<span class="notgt">Nobody can be picked right now. ${v.players.filter((p) => p.id !== myId && !v.out[p.id] && v.prot[p.id]).map((p) => esc(p.name.split(' ')[0])).join(' & ') || 'Everyone else'} is safe this turn (Handmaid 🛡).</span>That's allowed: your <b>${C[card].name}</b> is simply used up with <b>no effect</b>. Tap the button below.`;
   const guessRow = card === 1 && ui.target ? `<div class="guess">${[0, 2, 3, 4, 5, 6, 7, 8, 9].map((g) => `<button class="gface ${ui.guess === g ? 'on' : ''} ${left[g] <= 0 ? 'gone' : ''}" data-g="${g}">${faceHTML(g)}<span>${C[g].name}</span><small>${Math.max(0, left[g])} left</small></button>`).join('')}</div>` : '';
   const label = needsT && !targets.length ? `Play ${C[card].name} · no effect` : ready ? `Play ${C[card].name}` : needsT && !ui.target ? 'Tap a player first' : 'Pick a guess';
-  return `<div class="act" data-guide="action"><div class="cinfo">${faceHTML(card)}<div><b class="cinzel">${C[card].name}</b><span>${POWER[card]}.</span></div></div><div class="actt">${prompt}</div>${guessRow}<div class="btnrow"><button class="ghost" id="cx">Cancel</button><button id="go" ${ready ? '' : 'disabled'}>${label}</button></div></div>`;
+  return `<div class="act" data-guide="action"><div class="cinfo">${faceHTML(card)}<div><b class="cinzel">${C[card].name}</b>${isNew() || tut ? '' : `<span>${POWER[card]}.</span>`}</div></div><div class="actt">${prompt}</div>${guessRow}<div class="btnrow"><button class="ghost" id="cx">Cancel</button><button id="go" ${ready ? '' : 'disabled'}>${label}</button></div></div>`;
 }
 function heartsHTML(n, goal) {
   const t = `title="Tokens of affection: ${n} of ${goal} needed to win"`;
-  if (goal > 5) return `<span class="hrt" ${t}><i class="on">♥</i>${n}/${goal}</span>`;
-  return `<span class="hrt" ${t}>${'<i class="on">♥</i>'.repeat(n)}${'<i>♥</i>'.repeat(Math.max(0, goal - n))}</span>`;
+  if (!n) return '';
+  return `<span class="hrt" ${t}>${n > 4 ? `<i class="on">♥</i>${n}` : '<i class="on">♥</i>'.repeat(n)}</span>`;
 }
 function seatPos(i, n) { // opponents around the top of the oval, left to right
   const ext = n >= 4 ? 0.45 : 0; // bigger tables wrap further down the sides
@@ -949,11 +975,11 @@ function seatHTML(v, p, known, aim, pos = '') {
   const k = known[p.id];
   return `<div class="seat ${turn ? 'turn' : ''} ${out ? 'out' : ''} ${can ? 'can' : ''} ${dim ? 'dim' : ''} ${ui.target === p.id ? 'tgt' : ''}" style="--pc:${pcolor(v, p.id)};${pos}" data-p="${esc(p.id)}" ${can ? `data-t="${esc(p.id)}"` : ''}>
     <div class="shead">${avatar(v, p.id, 'big')}<div class="sname"><span class="ell" title="${esc(p.name)}">${esc(p.name.split(' ')[0])}</span>
-      <span class="sline">${p.bot ? '<span class="tag">CPU</span>' : !net.on[p.id] && !out ? '<span class="tag off">offline</span>' : ''}${heartsHTML(p.tokens, goal)}</span></div></div>
+      <span class="sline">${!p.bot && !net.on[p.id] && !out ? '<span class="tag off">offline</span>' : ''}${heartsHTML(p.tokens, goal)}</span></div></div>
     ${turn || out || prot ? `<div class="sstat">${turn ? `<span class="badge t">${p.bot ? 'playing…' : 'their turn'}</span>` : out ? `<span class="badge">${v.left[p.id] ? 'left' : 'out'}</span>` : '<span class="badge sh">🛡 safe</span>'}</div>` : ''}
     <div class="played ${(v.discards[p.id] || []).length ? '' : 'empty'}">${(v.discards[p.id] || []).map((c) => faceHTML(c)).join('') || ''}</div>
     ${k && !out ? `<div class="saw" data-guide="saw">👁 You saw: <b>${C[k.card].name}</b></div>` : ''}
-    ${can ? `<div class="aimhint">tap to pick</div>` : ''}</div>`;
+</div>`;
 }
 const dot = (id) => `<span class="dot ${net.on[id] ? '' : 'off'}"></span>`;
 function renderGame(v) {
@@ -967,11 +993,11 @@ function renderGame(v) {
   const aim = selCard != null && E.TARGETED.has(selCard) ? E.validTargets(v, myId, selCard) : null;
   const known = knownCards(v);
   const seen = counts('ll_seenhand');
-  const notes = isNew() && !v.tutorial && myTurn && v.stage === 'play' && ui.sel == null ? [...new Set(hand)].filter((c) => (seen[c] || 0) < 3).map((c) => `<div class="note" data-guide="note"><b>New card: ${C[c].name}.</b> ${POWER[c]}.</div>`).join('') : '';
+  const notes = false ? [...new Set(hand)].filter((c) => (seen[c] || 0) < 3).map((c) => `<div class="note" data-guide="note"><b>New card: ${C[c].name}.</b> ${POWER[c]}.</div>`).join('') : '';
   const meAim = aim && aim.includes(myId);
   $app.innerHTML = `
   <div class="top"><div class="logo" aria-hidden="true">Love Letter <span>💌</span></div><div class="tinfo"><b>Round ${v.round}<span class="rg"> · first to ${goal}♥</span></b></div>
-    <button class="ghost cardsbtn" id="cards" data-guide="reference">${ICON.book}<span>Cards</span></button><button class="ghost iconbtn" id="snd" aria-label="${LS.get('ll_voice', true) ? 'Turn voice off' : 'Turn voice on'}">${LS.get('ll_voice', true) ? ICON.on : ICON.off}</button><button class="ghost iconbtn" id="menu" aria-label="Menu">${ICON.gear}</button></div>
+    <button class="ghost iconbtn" id="hist" aria-label="Plays this round">${ICON.hist}</button><button class="ghost cardsbtn" id="cards" data-guide="reference">${ICON.book}<span>Cards</span></button><button class="ghost iconbtn" id="snd" aria-label="${LS.get('ll_voice', true) ? 'Turn voice off' : 'Turn voice on'}">${LS.get('ll_voice', true) ? ICON.on : ICON.off}</button><button class="ghost iconbtn" id="menu" aria-label="Menu">${ICON.gear}</button></div>
   <div class="gmain">
   <div class="gmid">
   <div class="table ${seatOrder(v).length >= 4 ? 'many' : ''}"><div class="felt"></div>
@@ -987,10 +1013,10 @@ function renderGame(v) {
     ${(v.discards[myId] || []).length ? `<div class="played mine"><span class="muted">You played</span>${v.discards[myId].map((c) => faceHTML(c)).join('')}</div>` : ''}
   </div>
   </div>
-  <div class="gfeed">${centerHTML(v)}</div>
   <div class="gside">${bannerHTML(v, myTurn, forced)}${actionHTML(v, hand)}</div>
   </div>`;
   $app.querySelector('#menu').onclick = showMenu;
+  $app.querySelector('#hist').onclick = showHistory;
   $app.querySelector('#snd').onclick = (e) => { const on = !LS.get('ll_voice', true); LS.set('ll_voice', on); if (!on && 'speechSynthesis' in window) speechSynthesis.cancel(); e.currentTarget.innerHTML = on ? ICON.on : ICON.off; e.currentTarget.setAttribute('aria-label', on ? 'Turn voice off' : 'Turn voice on'); toast(on ? 'Voice on' : 'Voice off', 1200); if (on) say('Voice on.'); };
   $app.querySelector('#cards').onclick = () => showRefSheet();
   $app.querySelector('#help')?.addEventListener('click', () => showCompare(v));
