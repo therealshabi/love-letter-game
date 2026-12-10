@@ -32,6 +32,10 @@ def build_deploy():
     h = h.replace('<script>/*MQTT*/</script>', f'<script src="{cdn}mqtt@{MQTT_VER}/dist/mqtt.min.js" integrity="{sri}" crossorigin="anonymous"></script>')
     h = h.replace('<script>\n/*ENGINE*/\n</script>', '<script src="engine.js"></script>')
     h = h.replace(LIB_MSG_OLD, LIB_MSG_NEW)
+    # versioned picture URLs: safe to cache for a year (vercel.json), and a changed picture gets a new URL
+    import json
+    art = {f.stem: f'art/{f.name}?v={hashlib.sha256(f.read_bytes()).hexdigest()[:10]}' for f in sorted((ROOT / 'art').glob('*.webp'))}
+    h = h.replace('null/*ART*/', json.dumps(art))
     assert '/*' + 'ENGINE*/' not in h and '/*' + 'MQTT*/' not in h and '/*' + 'FONTS*/' not in h
     (ROOT / 'deploy').mkdir(exist_ok=True)
     (ROOT / 'deploy/index.html').write_text(h)
