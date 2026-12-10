@@ -35,7 +35,7 @@ async def main():
             await pg.locator('.hand .card:not(.locked)').first.click(); await asyncio.sleep(0.3)
             res['play'] = await pg.evaluate(CHECK); await pg.click('#cx')
             await pg.click('#menu'); res['menu'] = await pg.evaluate(CHECK)
-            await pg.click('#r'); res['rules'] = await pg.evaluate(CHECK); await pg.click('#cl')
+            await pg.click('#r'); res['rules'] = await pg.evaluate(CHECK); await pg.click('#lx')
             for _ in range(300):
                 if await pg.locator('#nx').count(): break
                 await pg.evaluate(PLAY); await asyncio.sleep(0.5)
