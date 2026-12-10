@@ -131,7 +131,7 @@ input::placeholder{color:#c9a9a0}
 .notgt{display:block;font-size:16px;font-weight:700;margin-bottom:4px}
 .announce{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:60;width:min(92vw,420px);display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:16px;background:rgba(28,8,14,.96);border:2px solid var(--pc);box-shadow:0 12px 40px rgba(0,0,0,.6),0 0 0 4px color-mix(in srgb,var(--pc) 25%,transparent);font:600 18px/1.3 'Cormorant Garamond';color:#f6e7d6;pointer-events:none;animation:annIn .28s ease-out}
 .announce .pc{width:44px;height:62px;border-radius:6px}.announce .pc b{font-size:12px}
-.announce.me{border-color:var(--gold2);background:rgba(54,14,22,.97);font-size:19.5px}
+.announce.mine{border-color:var(--gold2);background:rgba(54,14,22,.97);font-size:19.5px}
 .announce .bad{color:#ff8f8f}.announce .ok{color:#9fe3a1}.announce.bye{opacity:0;transition:opacity .3s}
 @keyframes annIn{from{transform:translate(-50%,-50%) scale(.92)}}
 .risk{display:block;margin-top:4px;color:#ffb3a1;font-weight:700}
@@ -313,7 +313,7 @@ button:disabled{box-shadow:none}
 .feed,.center-play{background:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.12)!important}
 .pnote{display:none!important}
 .prow{background:rgba(255,255,255,.05)}.prow.latest{background:rgba(255,255,255,.12)}
-.announce{background:rgba(42,23,69,.97)}.announce.me{background:rgba(58,30,92,.98)}
+.announce{background:rgba(42,23,69,.97)}.announce.mine{background:rgba(58,30,92,.98)}
 .sheet{background:linear-gradient(180deg,#3a2163,#2a1745)!important}
 
 /* ---------- landscape: the real table ---------- */
@@ -557,6 +557,23 @@ button{font-weight:800!important}
   .gmain .table{min-height:220px;margin-bottom:8px}
   .gmain .tcenter{top:70%}
 }
+
+/* ================= landscape v3: edge-to-edge oval, seats clear of the status pill, open centre ================= */
+@media (orientation:landscape) and (max-height:600px){
+  .gmain{--hw:min(24vh,108px);--hh:calc(var(--hw) * 1.4)}
+  .gmain .table{left:4px!important;right:4px!important;top:30px!important;bottom:6px!important}
+  .gmain:has(.gside .act) .table{right:4px!important}
+  .gmain:has(.gside .act) .me .hand{visibility:hidden}
+  .gmain .gside .act{left:50%!important;right:auto!important;transform:translateX(-50%);bottom:2px!important;width:min(360px,46vw)!important;max-height:calc(100% - 70px);z-index:5}
+  .gmain .gside .act .guess{grid-template-columns:repeat(5,1fr)!important}
+  .gmain .me .hand .card{width:var(--hw)!important}
+  .gmain .tcenter{top:auto!important;bottom:calc(var(--hh) + 4px);transform:translateX(-50%)!important;gap:14px}
+  .gmain .deck .card{width:min(10vh,40px)!important}
+  .gmain .lastplay .pc{width:min(11vh,44px);height:calc(min(11vh,44px) * 1.4)}
+  .gmain .table:before{left:6%;top:70%}.gmain .table:after{right:7%;top:72%}
+  .gside .turnbar:not(.coach){max-width:calc(100vw - 470px)!important;padding:6px 14px!important}
+}
+@media (orientation:landscape) and (max-height:360px){ .gmain{--hw:min(22vh,100px)} .gmain .seat .av.big{width:44px!important;height:44px!important} .gmain .tcenter{gap:10px} .gmain .deck em{font-size:11px} }
 /* ================= How to play: rules + tap-to-try card lessons ================= */
 .lsheet{position:relative;padding:12px 14px 14px!important;max-height:94dvh;background:linear-gradient(180deg,#3d2366,#22123d)!important}
 .learn{font-family:var(--ui);color:#f4ecff}
@@ -1274,7 +1291,7 @@ function announce(v) {
   const ms = L.target === myId ? 3200 : 2300;
   document.querySelectorAll('.announce').forEach((x) => x.remove());
   const a = document.createElement('div');
-  a.className = 'announce' + (L.target === myId ? ' me' : '');
+  a.className = 'announce' + (L.target === myId ? ' mine' : '');
   a.style.setProperty('--pc', pcolor(v, L.by));
   a.innerHTML = `${faceHTML(L.card)}<div>${announceText(v, L)}</div>`;
   document.body.appendChild(a);
