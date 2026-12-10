@@ -318,8 +318,8 @@ button:disabled{box-shadow:none}
 .sheet{background:linear-gradient(180deg,#3a2163,#2a1745)!important}
 
 /* ---------- landscape: the real table ---------- */
-@media (orientation:landscape) and (max-height:600px){
-  #app.wrap{max-width:none;padding:6px 10px calc(6px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+@media (min-aspect-ratio:6/5){
+  #app.wrap:has(.gmain){max-width:none;padding:6px 10px calc(6px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
   .top{margin-bottom:4px}.top .iconbtn{width:34px;height:34px}.top .cardsbtn{padding:5px 12px;font-size:13px}
   .tinfo{flex-direction:row;align-items:center}
   .gmain{display:grid;grid-template-columns:minmax(128px,19%) 1fr minmax(168px,23%);gap:10px;height:calc(100dvh - 54px)}
@@ -365,7 +365,7 @@ button:disabled{box-shadow:none}
  background:repeating-linear-gradient(90deg,#7a2a5a 0 14px,#9b3a72 14px 22px,#6a2050 22px 34px);
  box-shadow:inset 0 -40px 40px -20px rgba(0,0,0,.5),0 0 30px rgba(0,0,0,.5);opacity:.75}
 .scene .cur.l{left:0;border-bottom-right-radius:100% 70%}.scene .cur.r{right:0;border-bottom-left-radius:100% 70%}
-@media (orientation:portrait){.scene .cur{width:12vw;height:42vh;opacity:.5}.scene .win{opacity:.35;height:24vh}}
+@media (max-aspect-ratio:119/100){.scene .cur{width:12vw;height:42vh;opacity:.5}.scene .win{opacity:.35;height:24vh}}
 body:before{display:none}
 .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .top .iconbtn{color:var(--gold2);background:rgba(42,23,69,.6)!important;box-shadow:inset 0 0 0 1.5px var(--gold),0 3px 10px rgba(0,0,0,.35)!important}
@@ -388,7 +388,7 @@ body:before{display:none}
 .prow{padding:4px 6px;gap:7px}.prow .ptext{font-size:13px;line-height:1.2}.prow .pwhat{font-size:12.5px}.prow .cn{font-family:Cinzel;color:var(--gold2)}
 .cline b{font-weight:600}
 /* portrait: fit the whole turn on one screen */
-@media (orientation:portrait){
+@media (max-aspect-ratio:119/100){
   .top{margin-bottom:6px}.top .iconbtn{width:38px;height:38px}.top .cardsbtn{padding:7px 12px;font-size:13px}
   .table{padding:8px 6px 8px;margin:2px 0 8px}
   .seat .av.big{width:42px!important;height:42px!important}
@@ -400,7 +400,7 @@ body:before{display:none}
 }
 .tinfo b .rg{display:inline;margin:0;opacity:1;font-size:inherit}
 @media (max-width:400px){.tinfo b .rg{display:none}}
-@media (orientation:portrait){
+@media (max-aspect-ratio:119/100){
   .table.many .seats{flex-wrap:nowrap;gap:2px!important;justify-content:space-between}
   .table.many .seat{width:auto;flex:1 1 0;min-width:0}
   .table.many .seat .av.big{width:36px!important;height:36px!important}
@@ -408,7 +408,7 @@ body:before{display:none}
   .table.many .seat .tag{display:none}.table.many .seat .hrt{font-size:9px}
   .table.many .seat .played .pc{width:14px;height:20px}
 }
-@media (orientation:portrait) and (max-height:780px){
+@media (max-aspect-ratio:119/100) and (max-height:780px){
   .gfeed .flist{max-height:52px}.gfeed .fhead{margin-bottom:2px}
   .seat .played .pc{width:16px;height:22px}.seat .played .pc b{font-size:6px}
   .hand .card{width:min(31vw,23vh,132px)!important}
@@ -416,7 +416,7 @@ body:before{display:none}
   .seat .sname{margin-top:-8px;padding:2px 6px 3px}.seat .sline{margin-top:0}
   .turnbar button{padding:5px 10px;font-size:11.5px;margin-top:3px}
 }
-@media (orientation:landscape) and (max-height:600px){
+@media (min-aspect-ratio:6/5){
   .logo{display:block}.tinfo{justify-content:center}
   body:has(.gmain){overflow:hidden}
   .gmain{height:calc(100dvh - 62px)!important}
@@ -431,7 +431,7 @@ body:before{display:none}
 .turnbar .av{width:22px;height:22px;vertical-align:middle;margin-right:4px}
 .seat .sname{min-width:0!important}
 .cinfo span{opacity:.9}
-@media (orientation:landscape) and (max-height:600px){
+@media (min-aspect-ratio:6/5){
   .gmain{grid-template-columns:1fr!important;position:relative}
   .gmid{grid-column:1}
   .table{left:6%;right:6%}
@@ -456,7 +456,7 @@ body:before{display:none}
 .avopt .ini{font:700 14px Cinzel;color:#fff}
 .avopt.on{box-shadow:0 0 0 3px var(--gold),0 0 12px rgba(240,182,74,.7)!important}
 /* a true ellipse */
-@media (orientation:landscape) and (max-height:600px){ .table{border-radius:50%!important} }
+@media (min-aspect-ratio:6/5){ .table{border-radius:50%!important} }
 
 /* ================= mockup pass: rim seats, name plates, friendly type ================= */
 :root{--felt:#f6e9f1;--felt2:#e6cfe3;--ui:'Nunito',system-ui,sans-serif}
@@ -499,7 +499,7 @@ button{font-weight:800!important}
 .act #cx{background:none!important;box-shadow:none!important;color:var(--muted)!important;font-size:14px!important;padding:6px!important;text-decoration:underline;order:2}
 .act #go{order:1}
 .act .btnrow{flex-direction:column;gap:2px}
-@media (orientation:landscape) and (max-height:600px){
+@media (min-aspect-ratio:6/5){
   .table{left:9%!important;right:9%!important;top:16px!important;bottom:20%!important}
   .seat{left:var(--sx)!important;top:var(--sy)!important;transform:translate(calc(-26px - var(--side) * 60px),-50%)!important}
   .seat .played{position:absolute;left:auto!important;right:auto;top:100%!important;flex-direction:row!important;padding-left:56px;margin:1px 0 0!important}
@@ -515,7 +515,7 @@ button{font-weight:800!important}
   .me .mehead{position:absolute;left:0;bottom:4px;flex-direction:row}
   .me .mehead .av.big{width:62px!important;height:62px!important}
 }
-@media (orientation:portrait){
+@media (max-aspect-ratio:119/100){
   .seat .shead{flex-direction:column!important}
   .seat .sname{margin:-8px 0 0!important;padding:11px 10px 5px!important;border-radius:12px!important;align-items:center!important;text-align:center!important;min-width:0!important}
   .seat .sline{justify-content:center!important}
@@ -529,7 +529,7 @@ button{font-weight:800!important}
   .table.many .seat .sname{padding:3px 5px 4px!important}.table.many .hrt{font-size:9px!important}
 }
 /* portrait table: the oval fills the screen, opponents sit on its upper rim, your hand sits at the bottom */
-@media (orientation:portrait){
+@media (max-aspect-ratio:119/100){
   #app:has(.gmain){display:flex;flex-direction:column;height:100dvh;box-sizing:border-box}
   #app:has(.gmain) .gmain{flex:1;min-height:0}
   .gmain .table{flex:1 1 auto;min-height:250px;border-radius:50%!important;margin:4px 2px 12px;padding:0}
@@ -553,14 +553,14 @@ button{font-weight:800!important}
   .gmain .gside .act .cinfo{background:none;padding:0;margin-bottom:2px}.gmain .gside .act .cinfo .pc{width:30px;height:42px}
   .gmain .gside .act .btnrow button#go{padding:10px!important}
 }
-@media (orientation:portrait) and (max-height:700px){
+@media (max-aspect-ratio:119/100) and (max-height:700px){
   .gmain .hand .card{width:min(27vw,17vh,118px)!important}
   .gmain .table{min-height:220px;margin-bottom:8px}
   .gmain .tcenter{top:70%}
 }
 
 /* ================= landscape v3: edge-to-edge oval, seats clear of the status pill, open centre ================= */
-@media (orientation:landscape) and (max-height:600px){
+@media (min-aspect-ratio:6/5){
   .gmain{--hw:min(24vh,108px);--hh:calc(var(--hw) * 1.4)}
   .gmain .table{left:4px!important;right:4px!important;top:30px!important;bottom:6px!important}
   .gmain:has(.gside .act) .table{right:4px!important}
@@ -578,7 +578,31 @@ button{font-weight:800!important}
   .gside .turnbar.coach{top:56px!important;bottom:auto!important;right:8px!important;width:var(--cw)!important;max-height:calc(100dvh - 70px);overflow:auto}
   .gmain:has(.gside .turnbar.coach):not(:has(.gside .act)) .table{right:calc(var(--cw) + 16px)!important}
 }
-@media (orientation:landscape) and (max-height:360px){ .gmain{--hw:min(22vh,100px)} .gmain .seat .av.big{width:44px!important;height:44px!important} .gmain .tcenter{gap:10px} .gmain .deck em{font-size:11px} }
+@media (min-aspect-ratio:6/5) and (max-height:360px){ .gmain{--hw:min(22vh,100px)} .gmain .seat .av.big{width:44px!important;height:44px!important} .gmain .tcenter{gap:10px} .gmain .deck em{font-size:11px} }
+
+/* larger landscape windows (laptops, tablets): bigger pieces, oval no wider than the screen is tall allows */
+@media (min-aspect-ratio:6/5) and (min-height:601px){
+  .gmain{--hw:min(21vh,170px)}
+  .gmain:not(:has(.gside .turnbar.coach)) .table,.gmain:has(.gside .act) .table{left:max(4px,calc(50% - 95vh))!important;right:max(4px,calc(50% - 95vh))!important}
+  .gmain .seat{scale:1.3}
+  .gmain .me .mehead{scale:1.25;transform-origin:0 100%}
+  .gmain .tcenter{scale:1.35;transform-origin:50% 100%}
+  .gside .turnbar:not(.coach){font-size:16px!important;padding:8px 20px!important}
+  .gmain{--cw:min(340px,30vw)} .gside .turnbar.coach{top:70px!important}
+  .gmain .gside .act{width:min(440px,46vw)!important}
+}
+
+/* landscape: compact guess grid, and the Play/Cancel row always stays in view */
+@media (min-aspect-ratio:6/5){
+  .gmain .gside .act .guess{gap:4px;margin-top:4px}
+  .gmain .gside .act .gface{padding:3px 2px;gap:0}
+  .gmain .gside .act .gface .pc{width:24px;height:34px}
+  .gmain .gside .act .gface span{font-size:10.5px}.gmain .gside .act .gface small{font-size:10px}
+  .gmain .gside .act .cinfo{margin-bottom:0}
+  .gmain .gside .act .btnrow{position:sticky;bottom:-8px;background:inherit;padding-top:6px;margin-top:4px;z-index:2}
+  .gmain .gside .act{overflow:auto}
+}
+@media (min-aspect-ratio:6/5) and (min-height:601px){ .gmain .tcenter{bottom:max(calc(var(--hh) + 4px),40%)} }
 /* ================= How to play: rules + tap-to-try card lessons ================= */
 .lsheet{position:relative;padding:12px 14px 14px!important;max-height:94dvh;background:linear-gradient(180deg,#3d2366,#22123d)!important}
 .lwalk{font-family:var(--ui);color:#f4ecff}
@@ -634,9 +658,9 @@ button{font-weight:800!important}
 .lfoot{display:flex;justify-content:space-between;gap:10px;margin-top:14px}.lfoot button{flex:1;font-family:var(--ui);font-weight:800}
 .lwalk .lfull{display:block;margin:10px auto 0;background:none;box-shadow:none;color:#d9c6ef;text-decoration:underline;width:auto;font:600 14px var(--ui);padding:4px}
 .act .lhow{display:block;margin:2px auto 6px;background:none;box-shadow:none;color:var(--gold2);text-decoration:underline;font:700 14px var(--ui);padding:2px 6px;width:auto}
-@media (orientation:portrait){ .lsheet{min-height:min(700px,90dvh);display:flex;flex-direction:column} .lsheet .lwalk{flex:1;display:flex;flex-direction:column} .lsheet .lbody{flex:1} }
+@media (max-aspect-ratio:119/100){ .lsheet{min-height:min(700px,90dvh);display:flex;flex-direction:column} .lsheet .lwalk{flex:1;display:flex;flex-direction:column} .lsheet .lbody{flex:1} }
 .lfoot{position:sticky;bottom:-14px;padding:10px 0 4px;background:linear-gradient(180deg,rgba(34,18,61,0),#22123d 30%);z-index:3}
-@media (orientation:landscape) and (max-height:600px){
+@media (min-aspect-ratio:6/5){
   .veil.mid .lsheet{max-width:860px;width:calc(100vw - 24px);max-height:96dvh;padding-top:6px!important}
   .ltop{position:absolute;right:10px;top:4px}.ltag{display:none}.lstrip{margin:0 44px 8px 0}
   .lp .lav{width:44px;height:44px}.lrow{margin:8px 0 4px}.lmsg{margin-top:6px;padding:6px 10px;font-size:14px}.lhead p{font-size:15px}
