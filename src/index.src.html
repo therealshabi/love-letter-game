@@ -545,6 +545,8 @@ button{font-weight:800!important}
   .gmain .table.many .seat .sname .ell{font-size:11.5px!important}
   .gmain .seat .played{flex-wrap:wrap!important;max-width:92px;margin-left:auto;margin-right:auto;justify-content:center!important;padding-left:0!important}
   .gmain .table.many .seat .played{max-width:64px}
+  .gmain .seat .saw{max-width:96px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gmain .table.many .seat .saw{max-width:66px;padding:1px 4px}.gmain .table.many .seat .sawl{display:none}
   .gmain .turnbar{flex:none}.gmain .me{flex:none}
   /* a chosen card's panel takes the hand's place (your seat stays tappable) instead of squeezing the table */
   .gmain:has(.gside .act) .me .hand{display:none}
@@ -603,6 +605,42 @@ button{font-weight:800!important}
   .gmain .gside .act{overflow:auto}
 }
 @media (min-aspect-ratio:6/5) and (min-height:601px){ .gmain .tcenter{bottom:max(calc(var(--hh) + 4px),40%)} }
+
+/* ================= home: one calm column (two in landscape) ================= */
+.home{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:6px 0 10px;min-height:calc(100dvh - 40px)}
+.hero{text-align:center}
+.hfan{position:relative;width:210px;height:128px;margin:6px auto 2px}
+.hfan .hc{position:absolute;left:50%;bottom:0;width:78px;margin-left:-39px;transform-origin:50% 135%;box-shadow:0 10px 22px rgba(0,0,0,.45)}
+.hfan .hc:not(:nth-child(2)) .nmb{visibility:hidden}.hfan .hc:nth-child(1){transform:rotate(-17deg)}.hfan .hc:nth-child(3){transform:rotate(17deg)}.hfan .hc:nth-child(2){z-index:1;transform:translateY(-8px)}
+.home .title{margin:8px 0 0}.home .sub{margin:4px 0 0;font-size:17px}
+.hpanel{width:100%;max-width:420px;display:flex;flex-direction:column;gap:12px;padding:18px 16px 10px}
+.who{display:flex;gap:12px;align-items:center}
+.who input{flex:1;min-width:0}
+.home .meav{width:54px;height:54px;flex:none;padding:0;border-radius:50%;position:relative;background:var(--pill);box-shadow:0 0 0 2px var(--gold),0 4px 12px rgba(0,0,0,.4)!important;display:grid;place-items:center}
+.meav img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.meav .ini{font:800 22px var(--ui);color:#fff}
+.meav i{position:absolute;right:-3px;bottom:-3px;width:21px;height:21px;border-radius:50%;background:var(--gold2);color:var(--ink);font:700 11px/21px var(--ui);font-style:normal;text-align:center}
+.home .avpick{margin:-2px 0 0;padding:10px;border-radius:14px;background:rgba(0,0,0,.25);gap:8px;animation:fade .2s}
+.home .avpick[hidden]{display:none}
+.home .avopt{width:38px;height:38px}
+.home .hlearn{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:6px;width:100%;padding:11px 14px;border-radius:14px;background:linear-gradient(90deg,rgba(255,217,140,.16),rgba(255,217,140,.06));box-shadow:inset 0 0 0 1.5px rgba(255,217,140,.55);color:var(--parch);font:600 15px var(--ui)}
+.hlearn .hlt{flex:1;text-align:left;line-height:1.3}.hlearn b{color:var(--gold2);font-weight:800}.hlearn .hl2{color:var(--gold2);font-size:22px;line-height:1}
+.joinrow{display:flex;align-items:center;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--gold);background:rgba(0,0,0,.25);padding:4px}
+.joinrow input{flex:1;min-width:0;border:0;background:none;padding:8px 14px;font:700 17px var(--ui);letter-spacing:.18em;text-transform:uppercase;text-align:center}
+.joinrow input::placeholder{letter-spacing:.04em;text-transform:none;font-weight:600}
+.joinrow button{flex:none;width:auto;padding:9px 22px;margin:0}
+.hlinks{display:flex;justify-content:center;align-items:center;gap:4px;color:var(--muted)}
+.home .hlinks button{all:unset;cursor:pointer;color:var(--gold2);font:700 14px var(--ui);padding:8px 6px;text-decoration:underline;text-underline-offset:3px}
+@media (min-aspect-ratio:6/5){
+  .home{flex-direction:row;justify-content:center;gap:clamp(24px,6vw,72px);min-height:calc(100dvh - 24px);padding:0}
+  .home .hero{flex:0 1 320px}.home .hpanel{flex:0 1 400px}
+}
+@media (min-aspect-ratio:6/5) and (max-height:480px){
+  .hfan{width:170px;height:96px}.hfan .hc{width:60px;margin-left:-30px}
+  .home .title{font-size:30px}.home .sub{font-size:15px}
+  .hpanel{gap:8px;padding:12px 14px 4px}.home .meav{width:46px;height:46px}.who input{padding:9px 12px}
+  .home .hlearn{padding:8px 12px}.hpanel button:not(.avopt):not(.meav){padding-top:9px;padding-bottom:9px}
+}
 /* ================= How to play: rules + tap-to-try card lessons ================= */
 .lsheet{position:relative;padding:12px 14px 14px!important;max-height:94dvh;background:linear-gradient(180deg,#3d2366,#22123d)!important}
 .lwalk{font-family:var(--ui);color:#f4ecff}
@@ -854,18 +892,31 @@ function pushAll() {
   scheduleBot();
 }
 let botT = null, botKey = null;
+const ANN_MS = 3200; // how long a play's pop-up stays up
 function scheduleBot() {
   const s = net.state; if (s.phase !== 'play') return;
   const p = s.players.find((x) => x.id === s.turn); if (!p || !p.bot) return;
   const key = s.seq + ':' + s.turn + ':' + s.stage; if (key === botKey) return; botKey = key;
   clearTimeout(botT);
-  botT = setTimeout(() => {
+  const fast = qs.get('cpu') === 'fast'; // ?cpu=fast is for tests only
+  const go = (waited = 0) => {
     if (net.state.seq + ':' + net.state.turn + ':' + net.state.stage !== key) return;
+    // like a person at the table: don't act while the last play is still being read out
+    if (!fast && waited < 5000 && 'speechSynthesis' in window && speechSynthesis.speaking) { botT = setTimeout(() => go(waited + 300), 300); return; }
     const st = net.state, sc = st.tutorial && st.script && st.script[0] && st.players[st.script[0].by]?.id === p.id ? st.script[0] : null;
     const a = sc ? { ...sc.a, target: sc.a.target != null ? st.players[sc.a.target].id : undefined } : E.botMove(E.viewFor(st, p.id));
     const r = E.apply(st, p.id, a);
     if (r.ok) { if (sc) r.state.script = st.script.slice(1); net.state = r.state; persist(); pushAll(); } else console.warn('bot', r.err, a);
-  }, (s.stage === 'chancellor' ? 1800 : (s.tutorial ? 4200 : 3000 + Math.random() * 1200)) * (qs.get('cpu') === 'fast' ? 0.08 : 1)); // ?cpu=fast is for tests only
+  };
+  botT = setTimeout(go, botDelay(s) * (fast ? 0.08 : 1));
+}
+/* CPU pacing: let the last play's pop-up finish, then "think" for a moment, longer after someone is knocked out */
+function botDelay(s) {
+  if (s.stage === 'chancellor') return 2600;
+  if (s.tutorial) return 4800;
+  const L = s.last; if (!L) return 2200 + Math.random() * 800; // first move of a round
+  const knockout = (L.lines || []).some((t) => t.includes('is out of the round'));
+  return ANN_MS + (knockout ? 1600 : 0) + 1200 + Math.random() * 1600;
 }
 function persist() { LS.set('ll2_host_' + net.code, { state: net.state, t: Date.now() }); }
 function closeTable() { for (const c of net.clients) if (c.connected) c.publish(base() + 'hk', '', { qos: 1, retain: true }); LS.del('ll2_host_' + net.code); }
@@ -986,26 +1037,34 @@ function render() {
 
 function renderHome() {
   const code = (qs.get('room') || '').toUpperCase();
-  $app.innerHTML = `<div class="col center"><div class="seal">${sealSVG}</div>
-    <h1 class="title">Love Letter</h1><div class="sub">a friends' table · 2–6 suitors · play from anywhere</div>
-    <div class="panel col"><input id="nm" maxlength="18" placeholder="Your name" value="${esc(myName)}" autocomplete="nickname">
-      <div class="avpick" role="radiogroup" aria-label="Your picture"><button class="avopt ${myAv == null ? 'on' : ''}" data-av="" aria-label="No picture, just my initial"><span class="ini">${esc((myName || '?').charAt(0).toUpperCase())}</span></button>${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<button class="avopt ${myAv === i ? 'on' : ''}" data-av="${i}" aria-label="Picture ${i + 1}"><img src="${artSrc('a' + i)}" alt=""></button>`).join('')}</div>
-    ${code ? `<div class="muted">Joining table <b class="cinzel" style="color:var(--gold2)">${esc(code)}</b></div><button id="join1">Join table</button>` :
-    `${isNew() ? '<button class="learn" id="learn">👋 New here? Learn to play <small>2-minute guided game, no reading needed</small></button>' : ''}<button id="create" ${isNew() ? 'class="ghost"' : ''}>Create a table</button><div class="muted">— or join one —</div><div class="row"><input id="code" maxlength="4" placeholder="CODE" style="text-transform:uppercase;letter-spacing:.3em;text-align:center"><button id="join" style="flex:none">Join</button></div>`}
-    <div class="modepick" data-guide="mode"><div class="muted">How well do you know the game?</div><div class="chips">
-      <button class="chip ${isNew() ? 'on' : ''}" data-mode="new">New to Love Letter<small>explains cards as you go</small></button>
-      <button class="chip ${!isNew() ? 'on' : ''}" data-mode="pro">I've played before<small>just the table</small></button></div></div>
-    ${code ? '' : `${isNew() ? '' : '<button class="ghost learn" id="learn">Learn to play <small>2-minute guided game</small></button>'}<button class="ghost" id="practice">Practice against 3 CPUs</button>`}
-    </div><button class="ghost" id="rules">How to play</button></div>`;
+  const face = () => Number.isInteger(myAv) ? `<img src="${artSrc('a' + myAv)}" alt="">` : `<span class="ini">${esc((myName || '?').charAt(0).toUpperCase())}</span>`;
+  $app.innerHTML = `<div class="home">
+    <div class="hero"><div class="hfan" aria-hidden="true">${[1, 9, 2].map((k) => cardHTML(k, { cls: 'hc' })).join('')}</div>
+      <h1 class="title">Love Letter</h1><div class="sub">Win the princess's heart. Play with friends, anywhere.</div></div>
+    <div class="panel hpanel">
+      <div class="who"><button class="meav" id="meav" aria-label="Choose your picture" aria-expanded="false">${face()}<i>✎</i></button>
+        <input id="nm" maxlength="18" placeholder="Your name" value="${esc(myName)}" autocomplete="nickname"></div>
+      <div class="avpick" role="radiogroup" aria-label="Your picture" hidden><button class="avopt ${myAv == null ? 'on' : ''}" data-av="" aria-label="No picture, just my initial"><span class="ini">${esc((myName || '?').charAt(0).toUpperCase())}</span></button>${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<button class="avopt ${myAv === i ? 'on' : ''}" data-av="${i}" aria-label="Picture ${i + 1}"><img src="${artSrc('a' + i)}" alt=""></button>`).join('')}</div>
+      ${code ? `<div class="muted center">Joining table <b class="cinzel" style="color:var(--gold2)">${esc(code)}</b></div><button id="join1">Join table</button>` :
+      `${isNew() ? '<button class="hlearn" id="learn"><span class="hlt"><b>New here?</b> Play a 2-minute guided game</span><span class="hl2">›</span></button>' : ''}
+      <button id="create">Create a table</button>
+      <div class="joinrow"><input id="code" maxlength="4" placeholder="Table code" autocapitalize="characters" autocomplete="off"><button id="join">Join</button></div>
+      <button class="ghost" id="practice">Practice with CPUs</button>`}
+      <div class="hlinks"><button id="rules">How to play</button>${!code && !isNew() ? '<span>·</span><button id="learn">Guided game</button>' : ''}</div>
+    </div></div>`;
   const nm = $app.querySelector('#nm');
   const need = () => { myName = nm.value.trim().slice(0, 18); if (!myName) { nm.focus(); toast('Enter your name first'); return false; } LS.set('ll_name', myName); return true; };
   $app.querySelector('#rules').onclick = () => showLearn(0);
+  const pick = $app.querySelector('.avpick'), meav = $app.querySelector('#meav');
+  const meFace = () => { meav.innerHTML = (Number.isInteger(myAv) ? `<img src="${artSrc('a' + myAv)}" alt="">` : `<span class="ini">${esc((nm.value.trim() || '?').charAt(0).toUpperCase())}</span>`) + '<i>✎</i>'; };
+  meav.onclick = () => { pick.hidden = !pick.hidden; meav.setAttribute('aria-expanded', String(!pick.hidden)); };
   $app.querySelectorAll('[data-av]').forEach((b) => (b.onclick = () => {
     myAv = b.dataset.av === '' ? null : +b.dataset.av; LS.set('ll_av', myAv);
     $app.querySelectorAll('[data-av]').forEach((x) => x.classList.toggle('on', x === b));
+    meFace(); pick.hidden = true; meav.setAttribute('aria-expanded', 'false');
   }));
-  nm.addEventListener('input', () => { const i = $app.querySelector('.avopt .ini'); if (i) i.textContent = (nm.value.trim() || '?').charAt(0).toUpperCase(); });
-  $app.querySelectorAll('[data-mode]').forEach((b) => (b.onclick = () => { myName = nm.value.trim().slice(0, 18); LS.set('ll_name', myName); LS.set('ll_mode', b.dataset.mode); renderHome(); }));
+  nm.addEventListener('input', () => { const i = $app.querySelector('.avopt .ini'); if (i) i.textContent = (nm.value.trim() || '?').charAt(0).toUpperCase(); if (!Number.isInteger(myAv)) meFace(); });
+  $app.querySelector('#code')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') $app.querySelector('#join').click(); });
   $app.querySelector('#learn')?.addEventListener('click', async () => {
     if (!need()) return;
     await hostStart(genCode());
@@ -1207,7 +1266,7 @@ function seatHTML(v, p, known, aim, pos = '') {
       <span class="sline">${!p.bot && !net.on[p.id] && !out ? '<span class="tag off">offline</span>' : ''}${heartsHTML(p.tokens, goal)}</span></div></div>
     ${turn || out || prot ? `<div class="sstat">${turn ? `<span class="badge t">${p.bot ? 'playing…' : 'their turn'}</span>` : out ? `<span class="badge">${v.left[p.id] ? 'left' : 'out'}</span>` : '<span class="badge sh">🛡 safe</span>'}</div>` : ''}
     <div class="played ${(v.discards[p.id] || []).length ? '' : 'empty'}">${(v.discards[p.id] || []).map((c) => faceHTML(c)).join('') || ''}</div>
-    ${k && !out ? `<div class="saw" data-guide="saw">👁 You saw: <b>${C[k.card].name}</b></div>` : ''}
+    ${k && !out ? `<div class="saw" data-guide="saw">👁 <span class="sawl">You saw: </span><b>${C[k.card].name}</b></div>` : ''}
 </div>`;
 }
 const dot = (id) => `<span class="dot ${net.on[id] ? '' : 'off'}"></span>`;
@@ -1319,7 +1378,7 @@ function announce(v) {
   const L = v.last; if (!L || ui.annN === L.n) return;
   const first = ui.annN === undefined; ui.annN = L.n; if (first) return;
   const mine = L.target === myId || L.by === myId;
-  const ms = L.target === myId ? 3200 : 2300;
+  const ms = L.target === myId ? ANN_MS + 1000 : ANN_MS;
   document.querySelectorAll('.announce').forEach((x) => x.remove());
   const a = document.createElement('div');
   a.className = 'announce' + (L.target === myId ? ' mine' : '');
