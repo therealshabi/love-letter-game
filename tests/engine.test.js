@@ -55,3 +55,20 @@ console.log({ games, rounds, spyBonus, chanc, ties });
   s.turn='a'; s.stage='chancellor'; s.hands.a=[9,3,4]; const before=s.deck.length;
   s = E.apply(s,'a',{t:'chancellor',keep:0,bottom:[1,2]}).state;
   assert.deepStrictEqual(s.deck.slice(0,2),[4,3]); assert.deepStrictEqual(s.hands.a,[9]); console.log('chancellor order ok'); }
+// Table rule: a Guard that catches the Princess wins the round (on by default; the host can switch it off)
+{ const setup = (rule) => { let s = E.create('a','A'); E.addPlayer(s,'b','B'); E.addPlayer(s,'c','C');
+    if (rule === false) s = E.apply(s,'a',{t:'rule',key:'princessCatch',on:false}).state;
+    s = E.apply(s,'a',{t:'start'}).state; s.turn='a'; s.stage='play'; s.hands.a=[1,4]; s.hands.b=[9]; s.hands.c=[3]; s.prot={}; return s; };
+  const tok = (s, id) => s.players.find((p) => p.id === id).tokens;
+  let s = setup(); assert.strictEqual(E.princessCatch(s), true);
+  s = E.apply(s,'a',{t:'play',card:1,target:'b',guess:9}).state;
+  assert.strictEqual(s.phase,'roundEnd'); assert.deepStrictEqual(s.roundResult.winners,['a']); assert.strictEqual(s.roundResult.reason,'princess'); assert.strictEqual(tok(s,'a'),1);
+  s = setup(false); assert.strictEqual(E.princessCatch(s), false);
+  s = E.apply(s,'a',{t:'play',card:1,target:'b',guess:9}).state;
+  assert(s.out.b && s.phase === 'play' && s.turn === 'c');
+  s = setup(); s.hands.c=[9]; s.hands.b=[2];                                 // a wrong Princess guess changes nothing
+  s = E.apply(s,'a',{t:'play',card:1,target:'b',guess:9}).state; assert(!s.out.b && s.phase === 'play');
+  s = setup(); assert(!E.apply(s,'b',{t:'rule',key:'princessCatch',on:false}).ok);   // only the host may change it
+  assert(E.apply(s,'a',{t:'rule',key:'nope',on:true}).ok === false);
+  let old = setup(); delete old.rules; assert.strictEqual(E.princessCatch(old), true); // tables saved before the rule existed
+  console.log('princess-catch rule ok'); }

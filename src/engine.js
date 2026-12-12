@@ -26,13 +26,15 @@ const Engine = (() => {
 
   const okAv = (a) => (Number.isInteger(a) && a >= 0 && a < 8 ? a : null); // portrait picked by the player, or null = initial only
   function create(hostId, hostName, av) {
-    return { phase: 'lobby', host: hostId, players: [{ id: hostId, name: hostName, tokens: 0, av: okAv(av) }], round: 0, seq: 0, log: [], reveals: [],
+    return { phase: 'lobby', host: hostId, players: [{ id: hostId, name: hostName, tokens: 0, av: okAv(av) }], round: 0, seq: 0, log: [], reveals: [], rules: { princessCatch: true },
       deck: [], aside: null, faceUp: [], hands: {}, discards: {}, out: {}, prot: {}, turn: null, stage: null, lastWinners: [], roundResult: null, gameWinners: [], left: {} };
   }
   function log(s, text) { s.seq++; s.log.push({ n: s.seq, text }); if (s.log.length > 60) s.log.shift(); }
   function reveal(s, to, data) { s.seq++; const dl = {}; for (const id in s.discards) dl[id] = s.discards[id].length; s.reveals.push({ n: s.seq, to, round: s.round, dl, ...data }); if (s.reveals.length > 30) s.reveals.shift(); }
 
   const alive = (s) => s.players.filter((p) => !s.out[p.id]).map((p) => p.id);
+  // table rule (on unless the host turns it off): a Guard who catches the Princess wins the round on the spot
+  const princessCatch = (s) => !(s.rules && s.rules.princessCatch === false);
 
   function addPlayer(s, id, name, av) {
     const was = s.players.find((p) => p.id === id);
@@ -104,7 +106,7 @@ const Engine = (() => {
           target = pickTarget(others, leaderPref);
           let best = 0, bestW = -1, tot = 0;
           for (const g of [0, 2, 3, 4, 5, 6, 7, 8, 9]) tot += Math.max(0, left[g]);
-          for (const g of [0, 2, 3, 4, 5, 6, 7, 8, 9]) { const w = Math.max(0, left[g]) + g * 0.05; if (w > bestW) { bestW = w; best = g; } }
+          for (const g of [0, 2, 3, 4, 5, 6, 7, 8, 9]) { const w = Math.max(0, left[g]) * (g === 9 && princessCatch(v) ? 2.5 : 1) + g * 0.05; if (w > bestW) { bestW = w; best = g; } }
           guess = best; score += 4 + (tot ? 10 * Math.max(0, left[best]) / tot : 0); break;
         }
         case 2: target = others.length ? pickTarget(others.filter((id) => !known[id]).concat(others), leaderPref) : null; score += others.length ? 4 : 0.5; break;
@@ -202,6 +204,13 @@ const Engine = (() => {
         s.goal = TOKENS_TO_WIN[s.players.length];
         log(s, `Game on! First to ${s.goal} favor tokens wins.`);
         startRound(s); return;
+      case 'rule': {
+        if (!isHost) return { err: 'Only the host can change table rules' };
+        if (a.key !== 'princessCatch') return { err: 'Unknown rule' };
+        s.rules = { ...(s.rules || {}), princessCatch: !!a.on };
+        log(s, a.on ? '📜 Table rule on: catch the Princess with a Guard and you win the round.' : '📜 Table rule off: catching the Princess only knocks her holder out.');
+        return;
+      }
       case 'next':
         if (!isHost) return { err: 'Only the host can deal the next round' };
         if (s.phase !== 'roundEnd') return { err: 'Round not finished' };
@@ -258,7 +267,7 @@ const Engine = (() => {
       case 1:
         if (!target) { noEffect(); break; }
         log(s, `${A} played Guard on ${T}, guessing ${cn(a.guess)} (${a.guess}).`);
-        if (s.hands[target][0] === a.guess) { log(s, `🎯 Correct!`); eliminate(s, target, 'Guard'); }
+        if (s.hands[target][0] === a.guess) { log(s, `🎯 Correct!`); eliminate(s, target, 'Guard'); if (a.guess === 9 && princessCatch(s)) s.caught = actor; }
         else log(s, `✗ Wrong guess.`);
         break;
       case 2:
@@ -331,6 +340,7 @@ const Engine = (() => {
   }
 
   function endTurn(s, actor) {
+    if (s.caught) { const w = s.caught; delete s.caught; return endRound(s, [w], 'princess'); }
     const a = alive(s);
     if (a.length <= 1) return endRound(s, a, 'last');
     if (s.deck.length === 0) {
@@ -349,7 +359,7 @@ const Engine = (() => {
     const spy = spies.length === 1 ? spies[0] : null;
     for (const p of s.players) { if (winners.includes(p.id)) p.tokens++; if (p.id === spy) p.tokens++; }
     const names = winners.map((id) => nm(s, id)).join(' & ');
-    log(s, reason === 'last' ? `🏆 ${names} is the last one standing and wins the round!` : `🏆 Deck is empty — ${names} wins the round with the highest card!`);
+    log(s, reason === 'princess' ? `🏆 ${names} caught the Princess and wins the round!` : reason === 'last' ? `🏆 ${names} is the last one standing and wins the round!` : `🏆 Deck is empty — ${names} wins the round with the highest card!`);
     if (spy) log(s, `🕵️ ${nm(s, spy)} was the only Spy left and gains a bonus token.`);
     s.roundResult = { winners, reason, spy, hands: clone(s.hands), aside: s.aside };
     s.lastWinners = winners;
@@ -370,6 +380,6 @@ const Engine = (() => {
     return v;
   }
 
-  return { CARDS, TOKENS_TO_WIN, TARGETED, botMove, botKnowledge, create, addPlayer, apply, viewFor, validTargets, mustPlayCountess, alive, fullDeck };
+  return { princessCatch, CARDS, TOKENS_TO_WIN, TARGETED, botMove, botKnowledge, create, addPlayer, apply, viewFor, validTargets, mustPlayCountess, alive, fullDeck };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;
